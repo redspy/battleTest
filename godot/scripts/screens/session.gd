@@ -4,6 +4,8 @@ extends Control
 ## 상태는 모두 Net.view 에서 읽고, 바뀔 때마다 내용을 다시 그린다.
 
 const EDGE_COLOR := { "good": Color(0.36, 0.82, 0.52), "bad": Color(0.96, 0.45, 0.42), "even": Color(0.8, 0.8, 0.8) }
+const SELECTED_BORDER := Color("#255bb4")
+const SELECTED_FILL := Color("#e3eeff")
 
 const SET_ID := Net.SET_ID
 var role: String        # host / join / solo
@@ -245,13 +247,13 @@ func _build_pick(v: Dictionary) -> void:
 	var slots := HBoxContainer.new()
 	slots.add_theme_constant_override("separation", 8)
 	for i in required:
-		var slot := Lay.card(UI.PANEL_HI if i < _sel.size() else UI.BG_DEEP, 8)
+		var slot := Lay.card(SELECTED_FILL if i < _sel.size() else UI.BG_DEEP, 8)
 		var title := "선봉" if i == 0 else "%d번" % (i + 1)
 		var name := "미선택"
 		if i < _sel.size():
 			var member: Dictionary = mine[_sel[i]]
 			name = Data.display_name(SET_ID, member["species"], member.get("form", "base"))
-		(slot[1] as VBoxContainer).add_child(Lay.wrap(title + " · " + name, 20))
+		(slot[1] as VBoxContainer).add_child(Lay.wrap(("✓ " if i < _sel.size() else "") + title + " · " + name, 20, SELECTED_BORDER if i < _sel.size() else UI.TEXT_DIM))
 		(slot[0] as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slots.add_child(slot[0])
 	_footer.add_child(slots)
@@ -263,7 +265,7 @@ func _item_name(member: Dictionary) -> String:
 	var ko = Data.sets[SET_ID]["items"].get(item, {}).get("ko")
 	return str(ko) if ko != null else item
 
-## 멤버 격자. picks 에 든 번호에는 순서 배지를 붙이고 나머지는 흐리게 한다.
+## 멤버 격자. 선택한 멤버의 카드에 체크와 선출 순서를 표시한다.
 func _grid(members: Array, w: float, picks: Array, on_tap: Callable, on_long := Callable()) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 3
@@ -273,16 +275,15 @@ func _grid(members: Array, w: float, picks: Array, on_tap: Callable, on_long := 
 		var cell := Lay.member_cell(SET_ID, members[i], w, _item_name(members[i]))
 		var at := picks.find(i)
 		if at >= 0:
-			var frame := Panel.new()
-			frame.add_theme_stylebox_override("panel", UI.box(Color.TRANSPARENT, 22, 5, UI.ACCENT))
-			frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cell.add_child(frame)
-			var badge := UI.chip("선봉" if at == 0 else "%d번" % (at + 1), UI.ACCENT)
-			badge.position = Vector2(8, 8)
+			cell.press_target.add_theme_stylebox_override("panel", UI.box(SELECTED_FILL, 22, 5, SELECTED_BORDER))
+			var badge := UI.panel(SELECTED_BORDER, 12)
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.position = Vector2(12, 12)
+			var margin := UI.margin(5)
+			margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.add_child(margin)
+			margin.add_child(UI.label("✓ 선봉" if at == 0 else "✓ %d번" % (at + 1), 20, Color.WHITE))
 			cell.add_child(badge)
-		elif not picks.is_empty():
-			cell.modulate = Color(1, 1, 1, 0.45)
 		cell.tapped.connect(on_tap.bind(i))
 		if on_long.is_valid():
 			cell.long_pressed.connect(on_long.bind(i))

@@ -77,7 +77,7 @@ var _actions: VBoxContainer
 var _bench: VBoxContainer
 var _status_layer: Control
 var _status_content: VBoxContainer
-var _showing_roster := false
+var _sheet_mode: StringName
 
 func _ready() -> void:
 	_set_id = str(Net.view["set"])
@@ -117,6 +117,9 @@ func _ready() -> void:
 	var details := UI.button("상태 보기", 22)
 	details.tapped.connect(_show_status)
 	head.add_child(details)
+	var matchup := UI.button("상성", 22)
+	matchup.tapped.connect(_show_matchups)
+	head.add_child(matchup)
 	var roster := UI.button("팀 현황", 22)
 	roster.tapped.connect(_show_roster)
 	head.add_child(roster)
@@ -312,12 +315,15 @@ func _condition_button(name: String, turns: int) -> void:
 	_conditions.add_child(badge)
 
 func _show_status() -> void:
-	_open_status_sheet(false)
+	_open_status_sheet(&"status", "상태 보기")
 
 func _show_roster() -> void:
-	_open_status_sheet(true)
+	_open_status_sheet(&"roster", "팀 현황")
 
-func _open_status_sheet(roster: bool) -> void:
+func _show_matchups() -> void:
+	_open_status_sheet(&"matchups", "상성")
+
+func _open_status_sheet(mode: StringName, title: String) -> void:
 	if _b.is_empty() or is_instance_valid(_status_layer):
 		return
 	_leave_armed = 0.0
@@ -332,16 +338,19 @@ func _open_status_sheet(roster: bool) -> void:
 	_status_layer.add_child(sheet)
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sheet.anchor_top = 0.16
-	_showing_roster = roster
-	_status_content = Lay.page(sheet, "팀 현황" if roster else "상태 보기")
+	_sheet_mode = mode
+	_status_content = Lay.page(sheet, title)
 	_draw_status()
 
 func _draw_status() -> void:
 	for child in _status_content.get_children():
 		_status_content.remove_child(child)
 		child.queue_free()
-	if _showing_roster:
+	if _sheet_mode == &"roster":
 		_draw_roster()
+		return
+	if _sheet_mode == &"matchups":
+		_draw_matchups()
 		return
 	var field := _status_card("필드 · 턴 %d" % int(_b["turn"]))
 	var field_sources: Dictionary = _b.get("effectSources", {})
@@ -427,6 +436,94 @@ func _draw_roster() -> void:
 
 	_draw_public_rosters()
 
+func _draw_matchups() -> void:
+	var foe := _active(1 - _me)
+	if foe.get("hidden", false) or int(foe.get("hp", 0)) <= 0:
+		_status_content.add_child(Lay.wrap("상대가 새 포켓몬을 내보내면 상성을 표시합니다.", 24, UI.TEXT_DIM))
+		return
+	var opponent := _status_card("현재 상대 · " + _name(1 - _me), null, _matchup_portrait(foe))
+	opponent.add_child(Lay.type_chips(foe["types"]))
+	opponent.add_child(Lay.wrap("타입 상성만 비교합니다.", 20, UI.TEXT_DIM))
+	var side: Dictionary = _b["sides"][_me]
+	for index in side["mons"].size():
+		var mon: Dictionary = side["mons"][index]
+		var name := Data.display_name(_set_id, mon["id"], mon["form"])
+		var position := "출전 중" if index == int(side["active"]) else "대기 중"
+		var dealt := TypeChart.best(mon["types"], foe["types"])
+		var taken := TypeChart.best(foe["types"], mon["types"])
+		var verdict := "대등"
+		var tint := Color("#bdcbd1")
+		if dealt > 1.0 and taken > 1.0:
+			verdict = "서로 약점"
+			tint = Color("#f1cb8c")
+		elif dealt > taken:
+			verdict = "공격 유리" if dealt > 1.0 else "받기 유리"
+			tint = Color("#9bd8b7")
+		elif dealt < taken:
+			verdict = "방어 불리" if taken > 1.0 else "공격 불리"
+			tint = Color("#f4b3a8")
+		elif dealt < 1.0:
+			verdict = "서로 무효" if dealt == 0.0 else "서로 반감"
+		var verdict_badge := PanelContainer.new()
+		var surface := UI.box(Color.WHITE.lerp(tint, 0.48), 16)
+		surface.content_margin_left = 16
+		surface.content_margin_right = 16
+		surface.content_margin_top = 8
+		surface.content_margin_bottom = 8
+		verdict_badge.add_theme_stylebox_override("panel", surface)
+		verdict_badge.add_child(UI.label(verdict, 27, tint.darkened(0.66), HORIZONTAL_ALIGNMENT_CENTER))
+		var card := _status_card("%s · %s" % [name, position if int(mon["hp"]) > 0 else "기절"], verdict_badge, _matchup_portrait(mon))
+		card.add_child(Lay.type_chips(mon["types"]))
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override("separation", 14)
+		card.add_child(pair)
+		_matchup_row(pair, "주는 피해 →", mon["types"], foe["types"], true)
+		_matchup_row(pair, "← 받는 피해", foe["types"], mon["types"], false)
+
+func _matchup_portrait(mon: Dictionary) -> SpriteAnim:
+	var form := Data.form(_set_id, mon["id"], mon["form"])
+	var sprite := SpriteAnim.new(_set_id, str(form.get("file", "")))
+	sprite.custom_minimum_size = Vector2(116, 90)
+	sprite.playing = false
+	if int(mon["hp"]) <= 0:
+		sprite.modulate.a = 0.5
+	return sprite
+
+func _matchup_row(pair: HBoxContainer, label: String, attack_types: Array, defense_types: Array, attacking: bool) -> void:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pair.add_child(column)
+	column.add_child(Lay.wrap(label, 20, UI.TEXT_DIM))
+	var chips := HBoxContainer.new()
+	chips.add_theme_constant_override("separation", 8)
+	column.add_child(chips)
+	for type in attack_types:
+		var multiplier := TypeChart.mult(str(type), defense_types)
+		var tint := Color("#bdcbd1")
+		if multiplier != 1.0:
+			var favorable := multiplier > 1.0 if attacking else multiplier < 1.0
+			tint = Color("#9bd8b7") if favorable else Color("#f4b3a8")
+		var value := "무효" if multiplier == 0.0 else str(multiplier).trim_suffix(".0") + "배"
+		var badge := VBoxContainer.new()
+		badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		badge.add_theme_constant_override("separation", 5)
+		chips.add_child(badge)
+		badge.add_child(UI.label("%s %s" % [type, value], 22, UI.TEXT))
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.custom_minimum_size.y = 16
+		bar.max_value = 4.0
+		bar.step = 0.25
+		bar.value = multiplier
+		bar.add_theme_stylebox_override("background", UI.box(Color("#e4ebe9"), 8))
+		bar.add_theme_stylebox_override("fill", UI.box(tint.darkened(0.31), 8))
+		badge.add_child(bar)
+	if attack_types.size() == 1:
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chips.add_child(spacer)
+
 func _draw_public_rosters() -> void:
 	var players: Array = Net.view.get("players", [])
 	if players.size() != 2:
@@ -487,11 +584,24 @@ func _show_stage_history(col: VBoxContainer, history: Array) -> void:
 	for entry in groups.slice(-5):
 		col.add_child(Lay.wrap("%s\n%s" % [entry["source"], " · ".join(entry["changes"])], 20, UI.TEXT_DIM))
 
-func _status_card(title: String) -> VBoxContainer:
+func _status_card(title: String, badge: Control = null, portrait: Control = null) -> VBoxContainer:
 	var card := Lay.card()
 	_status_content.add_child(card[0])
 	var content: VBoxContainer = card[1]
-	content.add_child(Lay.wrap(title, 27, UI.ACCENT))
+	var heading := Lay.wrap(title, 27, UI.ACCENT)
+	if badge or portrait:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		content.add_child(row)
+		if portrait:
+			row.add_child(portrait)
+		row.add_child(heading)
+		heading.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if badge:
+			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(badge)
+	else:
+		content.add_child(heading)
 	return content
 
 func _timed_effect(name: String, turns: int) -> String:

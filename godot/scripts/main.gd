@@ -1012,6 +1012,10 @@ func _shots() -> void:
 	await _wait(Nav.DURATION + 0.16)
 	Net.send({ "t": "ready", "v": true })
 	await _shot("pick")
+	var pick_screen := Nav.current() as SessionScreen
+	pick_screen._sel = [3, 0, 2]
+	pick_screen._refresh()
+	await _shot("pick_selected")
 	Net.send({ "t": "picks", "picks": [3, 0, 2] })
 	await _wait(1.0)
 	await _shot("battle")
@@ -1151,6 +1155,10 @@ func _shots() -> void:
 	screen._draw_all()
 	screen._show_status()
 	await _shot("battle_status")
+	screen.on_back()
+	screen._show_matchups()
+	assert(screen._status_content.get_child_count() == 1 + screen._b["sides"][screen._me]["mons"].size())
+	await _shot("battle_matchups")
 	screen.on_back()
 	var battle_view := screen._b
 	var singles: Dictionary = Data.team(set_id, "singles-1")
