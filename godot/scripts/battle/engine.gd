@@ -285,6 +285,17 @@ static func preview_move(s: Dictionary, mon: Dictionary, id: String, gimmick: St
 static func move_name(mv: Dictionary) -> String:
 	return str(mv.get("en", ""))
 
+static func _power_for_order(mv: Dictionary, attacks_first: bool) -> Dictionary:
+	if not attacks_first or not mv.get("doublesBeforeTarget", false) or mv.get("maxMove", false):
+		return mv
+	var adjusted := mv.duplicate()
+	adjusted["power"] = int(mv["power"]) * 2
+	return adjusted
+
+static func damage_range(att: Dictionary, foe: Dictionary, mv: Dictionary, field: Dictionary, attacks_first := false) -> Array[int]:
+	var adjusted := _power_for_order(mv, attacks_first)
+	return [damage(att, foe, adjusted, 85, field), damage(att, foe, adjusted, 100, field)]
+
 static func _max_power(power: int, type: String) -> int:
 	var reduced := type in ["격투", "독"]
 	var thresholds := [150, 110, 75, 65, 55, 45]
@@ -1051,8 +1062,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 		var eff := _move_effectiveness(mv, foe, mon)
 		if move_id in ["Brick Break", "Psychic Fangs"] and not mv.get("maxMove", false) and float(eff[0]) > 0.0:
 			_clear_side(foe_side, SCREENS.keys())
-		if mv.get("doublesBeforeTarget", false) and not mv.get("maxMove", false) and (not foe.get("acted", false) or foe.get("switchedThisTurn", false)):
-			mv["power"] = int(mv["power"]) * 2
+		mv = _power_for_order(mv, not foe.get("acted", false) or foe.get("switchedThisTurn", false))
 		var weight := float(Data.form(foe["set"], foe["id"], foe["form"]).get("weightKg", 0))
 		if move_id in ["Grass Knot", "Low Kick", "Heavy Slam"] and not mv.get("maxMove", false) and foe["gmaxTurns"] > 0:
 			ev.append({ "e": "status", "seat": foe_seat, "what": "거다이맥스 상대에게 통하지 않는다" })

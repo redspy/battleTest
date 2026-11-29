@@ -630,10 +630,12 @@ func _trick_room_team_test() -> bool:
 	if lapras["sides"][0].get("auroraVeil", 0) != 5 or lapras["weather"] != "":
 		return false
 	var trap := BEngine.create([members[1], members[2]], [target], 7)
+	var mimic := BEngine.active(trap, 0)
+	if mimic["moves"] != ["Play Rough", "Shadow Sneak", "Trick Room", "Curse"]:
+		return false
 	BEngine._use(trap, 0, "Trick Room", [])
 	if trap["trickRoom"] != 5:
 		return false
-	var mimic := BEngine.active(trap, 0)
 	BEngine._use(trap, 0, "Curse", [])
 	if mimic["hp"] >= mimic["max"] or not BEngine.active(trap, 1).get("cursed", false):
 		return false
@@ -645,10 +647,15 @@ func _trick_room_team_test() -> bool:
 		foe["acted"] = already_acted
 		foe["max"] = 1000
 		foe["hp"] = 1000
+		var move := BEngine.preview_move(rend, attacker, "Fishious Rend", "")
+		var expected_range := BEngine.damage_range(attacker, foe, move, rend, not already_acted)
 		BEngine._use(rend, 0, "Fishious Rend", [])
 		if attacker["choiceMove"] != "Fishious Rend":
 			return false
-		rend_damage.append(1000 - foe["hp"])
+		var actual := 1000 - int(foe["hp"])
+		if actual < expected_range[0] or actual > expected_range[1] or move["power"] != 85:
+			return false
+		rend_damage.append(actual)
 	return rend_damage[0] > rend_damage[1] and rend_damage[1] > 0
 
 func _trick_room_duration_test() -> bool:
@@ -1080,9 +1087,9 @@ func _shots() -> void:
 		for event in face_events:
 			if event.get("effect") in ["disguise_break", "ice_break"]:
 				screen._play(event, BEngine.view(face_demo, 0))
-				await _wait(0.44)
+				await _wait(screen._animation_time(0.39))
 				await _shot(face_species + "_face_break", 0.0)
-				await _wait(0.46)
+				await _wait(screen._animation_time(0.55))
 				assert(screen._active(1)["form"] == event["mon"]["form"])
 			elif event["e"] == "dmg":
 				await screen._play(event, BEngine.view(face_demo, 0))
@@ -1092,10 +1099,23 @@ func _shots() -> void:
 			for event in face_events:
 				if event.get("effect") == "ice_restore":
 					screen._play(event, BEngine.view(face_demo, 0))
-					await _wait(0.44)
+					await _wait(screen._animation_time(0.39))
 					assert(screen._active(1)["form"] == "base")
 					await _shot("eiscue_face_restored", 0.0)
-					await _wait(0.46)
+					await _wait(screen._animation_time(0.55))
+	var bolt_demo := BEngine.create(
+		[{"species": "raichu", "moves": ["Thunderbolt"]}],
+		[{"species": "blastoise", "moves": ["Protect"]}], 7)
+	screen._b = BEngine.view(bolt_demo, 0)
+	screen._draw_all()
+	var bolt_events := []
+	BEngine._use(bolt_demo, 0, "Thunderbolt", bolt_events)
+	for event in bolt_events:
+		if event["e"] in ["use", "dmg"]:
+			screen._play(event, BEngine.view(bolt_demo, 0))
+			await _wait(screen._animation_time(0.24))
+			await _shot("effect_" + str(event["e"]), 0.0)
+			await _wait(screen._animation_time(0.40))
 	var caster := { "species": "espathra", "moves": ["Lumina Crash"] }
 	var target := { "species": "pelipper", "moves": ["Protect"] }
 	var rank_demo := BEngine.create([caster], [target], 7)

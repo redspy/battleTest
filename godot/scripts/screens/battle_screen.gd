@@ -34,7 +34,12 @@ const SELF_RANK_STYLES := {
 	"Acid Armor": ["self_acid", Color("#a2e9b3")],
 	"Clangorous Soul": ["self_beat", Color("#d8acff")],
 }
-const ANIMATION_PACE := 1.45
+const ANIMATION_PACE := 1.65
+const ATTACK_STYLES := {
+	"물": "water", "불꽃": "flame", "비행": "wind", "바위": "stones",
+	"땅": "stones", "얼음": "prism", "페어리": "prism", "전기": "bolt",
+	"에스퍼": "prism", "고스트": "prism",
+}
 const PLAYBACK_RATES := [1.0, 1.5, 2.0]
 const FIELD_EFFECTS := {
 	"쾌청": "불꽃 기술이 강해지고 물 기술이 약해집니다.",
@@ -59,6 +64,7 @@ var _leave_armed := 0.0
 var _turn: Label
 var _conditions: HFlowContainer
 var _backdrop: Control
+var _arena_effects: Node2D
 var _log: Label
 var _decoys: Array[Control] = [null, null]
 var _hp_bars: Array[ProgressBar] = [null, null]
@@ -130,6 +136,8 @@ func _ready() -> void:
 	col.add_child(arena)
 	_backdrop = FieldBackdrop.new()
 	arena.add_child(_backdrop)
+	_arena_effects = Node2D.new()
+	arena.add_child(_arena_effects)
 	var positions := VBoxContainer.new()
 	positions.add_theme_constant_override("separation", 10)
 	arena.add_child(positions)
@@ -700,19 +708,27 @@ func _move_button(a: Dictionary, me: Dictionary, foe: Dictionary) -> Control:
 	head.add_child(UI.chip(str(mv["type"]), Data.type_color(str(mv["type"]))))
 	var name := Lay.wrap(str(mv["ko"]), 25, UI.TEXT)
 	head.add_child(name)
+	var order_preview := ""
 	if mv.get("power") != null and not mv.get("retaliate", false) and not foe.get("hidden", false):
 		var eff := str(BEngine.effectiveness(str(mv["type"]), foe, preview)[1])
 		if eff != "":
 			var label: String = { "strong": "▲ 유리", "weak": "▼ 불리", "immune": "효과 없음" }[eff]
 			head.add_child(UI.label(label, 21, Color("#14664d") if eff == "strong" else Color("#9d3937")))
 		if eff != "immune":
-			head.add_child(UI.label("%d–%d" % [BEngine.damage(preview, foe, mv, 85, field), BEngine.damage(preview, foe, mv, 100, field)], 21, UI.TEXT_DIM))
+			var range_after := BEngine.damage_range(preview, foe, mv, field)
+			if mv.get("doublesBeforeTarget", false) and not mv.get("maxMove", false):
+				var range_first := BEngine.damage_range(preview, foe, mv, field, true)
+				order_preview = "선공·교체 상대 %d–%d  /  후공 %d–%d" % (range_first + range_after)
+			else:
+				head.add_child(UI.label("%d–%d" % range_after, 21, UI.TEXT_DIM))
 	var move_id := str(a["id"])
 	var max_pp := BEngine.max_pp(_set_id, move_id)
 	if max_pp > 0:
 		var remaining := int(me.get("pp", {}).get(move_id, 0))
 		head.add_child(UI.chip("PP %d/%d" % [remaining, max_pp], Color(0.62, 0.82, 1.0)))
 	col.add_child(head)
+	if not order_preview.is_empty():
+		col.add_child(Lay.wrap(order_preview, 19, UI.TEXT_DIM))
 	var description := str(mv.get("desc", "")) if a["ok"] else "사용 불가: %s" % a["why"]
 	if a.has("target"):
 		var ally: Dictionary = _b["sides"][_me]["mons"][int(a["target"])]
@@ -779,14 +795,14 @@ func _rank_effect(slot: int, style: String, tint: Color) -> Control:
 	var effect := RankEffect.new()
 	var from: Control = _spr[slot]
 	var to: Control = _spr[1 - slot]
-	var local := get_global_transform().affine_inverse()
+	var local := _arena_effects.get_global_transform().affine_inverse()
 	effect.start = local * from.get_global_rect().get_center()
+	if style == "self_field":
+		effect.start = local * _backdrop.get_global_rect().get_center()
 	effect.finish = effect.start if style in ["drop", "rise"] or style.begins_with("self_") else local * to.get_global_rect().get_center()
 	effect.style = style
 	effect.tint = tint
-	add_child(effect)
-	if is_instance_valid(_status_layer):
-		move_child(_status_layer, -1)
+	_arena_effects.add_child(effect)
 	return effect
 
 func _animate_rank_effect(slot: int, style: String, tint: Color, duration: float) -> void:
@@ -818,6 +834,7 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 		"turn":
 			_turn.text = "턴 %d" % int(e["n"])
 		"swap":
+			_animate_rank_effect(slot, "self_warp", Color("#44a98c"), 0.36)
 			var side: Dictionary = _b["sides"][seat]
 			var to := int(e["to"])
 			if side["mons"][to].get("hidden", false):
@@ -832,6 +849,7 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 			await tw.finished
 			side["active"] = to
 			_draw_side(seat)
+			_animate_rank_effect(slot, "self_warp", Data.type_color(str(_active(seat)["types"][0])), 0.52)
 			spr.modulate.a = 0.0
 			spr.create_tween().tween_property(spr, "modulate:a", 1.0, _animation_time(0.2))
 			_log.text = "%s%s 등장!" % [_who(seat), _name(seat)]
@@ -856,6 +874,12 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 				_animate_rank_effect(slot, RANK_STYLES.get(move_id, "pulse"), Data.type_color(str(move["type"])), 0.62)
 				await _wait(0.66)
 				return
+			var move_type := str(move.get("type", "노말"))
+			var tint := Data.type_color(move_type)
+			if move.get("power") != null:
+				_animate_rank_effect(slot, ATTACK_STYLES.get(move_type, "pulse"), tint, 0.48)
+			elif move_id != "Substitute":
+				_animate_rank_effect(slot, "self_charge", tint, 0.46)
 			var dir := -1.0 if slot == 1 else 1.0
 			var tw := spr.create_tween().set_trans(Tween.TRANS_QUAD)
 			tw.tween_property(spr, "position", spr.position + Vector2(-50 * dir, 40 * dir), _animation_time(0.12))
@@ -868,6 +892,7 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 				mon["hp"] = int(e["userHp"])
 			_draw_side(seat)
 			_decoys[slot].animate(str(e["what"]), _animation_time(0.33))
+			_animate_rank_effect(slot, "self_impact" if e["what"] == "파괴" else "self_warp", Color("#55a955"), 0.43)
 			_log.text = "대타출동!" if e["what"] == "발동" else ("대타가 사라졌다!" if e["what"] == "파괴" else "대타가 공격을 막았다!")
 			await _wait(0.36)
 		"dmg":
@@ -875,6 +900,9 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 			_draw_side(seat)
 			spr.modulate.a = 1.0
 			var big := str(e.get("eff", "")) == "strong"
+			var critical: bool = e.get("critical", false)
+			var impact_tint := Color("#d88d14") if big or critical else Color("#d2544a")
+			_animate_rank_effect(slot, "self_impact_heavy" if big or critical else "self_impact", impact_tint, 0.54)
 			_float_text(slot, "-%d" % int(e["amount"]), Color(1.0, 0.35, 0.3) if not big else Color(1.0, 0.8, 0.2))
 			var note: String = { "strong": "효과가 좋다!", "weak": "효과가 별로다…", "immune": "효과가 없다!" }.get(str(e.get("eff", "")), "")
 			if str(e.get("src", "")) == "dot": note = "그을음 피해"
@@ -894,6 +922,7 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 		"heal":
 			_active(seat)["hp"] = int(e["hp"])
 			_draw_side(seat)
+			_animate_rank_effect(slot, "self_heal", Color("#25a472"), 0.55)
 			_float_text(slot, "+%d" % int(e["amount"]), Color(0.4, 0.9, 0.55))
 			await _wait(0.5)
 		"transform":
@@ -909,11 +938,15 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 			_b["sides"][seat]["mons"][int(_b["sides"][seat]["active"])] = e["mon"].duplicate(true)
 			_draw_side(seat)
 			_log.text = "%s%s · %s" % [_who(seat), _name(seat), e["what"]]
-			if e["what"] == "테라스탈":
-				_animate_rank_effect(slot, "prism", Data.type_color(str(e["mon"]["teraType"])), 0.55)
+			if effect.is_empty():
+				var tint := Data.type_color(str(e["mon"].get("teraType", ""))) if e["what"] == "테라스탈" else Color("#985bc9")
+				_animate_rank_effect(slot, "self_transform", tint, 0.74)
 			await _wait(0.6)
 		"field":
 			var key := str(e.get("key", ""))
+			var field_name := str(e.get("value", e["what"]))
+			var field_tint: Color = FieldBackdrop.TINTS.get(field_name, Color("#7566c4"))
+			_animate_rank_effect(slot, "self_field" if key in ["weather", "terrain", "trickRoom"] else "self_charge", field_tint, 0.54)
 			if key in ["weather", "terrain", "trickRoom"]:
 				var turns := int(e["turns"])
 				if key == "trickRoom":
@@ -932,6 +965,7 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 			await _wait(0.55)
 		"status":
 			_log.text = "%s%s: %s" % [_who(seat), _name(seat), e["what"]]
+			_animate_rank_effect(slot, "self_status", Color("#8869b8"), 0.44)
 			await _wait(0.45)
 		"stage":
 			var source := str(e.get("source", ""))
@@ -948,6 +982,7 @@ func _play(e: Dictionary, final: Dictionary) -> void:
 			await _wait(0.70)
 		"faint":
 			_log.text = "%s%s 쓰러졌다!" % [_who(seat), _name(seat)]
+			_animate_rank_effect(slot, "self_faint", Color("#78799a"), 0.6)
 			var tw := spr.create_tween()
 			tw.tween_property(spr, "modulate:a", 0.0, _animation_time(0.35))
 			Input.vibrate_handheld(40)

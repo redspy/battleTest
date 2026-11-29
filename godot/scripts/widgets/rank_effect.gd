@@ -17,6 +17,7 @@ func _draw() -> void:
 	var fade := smoothstep(0.0, 0.10, progress) * (1.0 - smoothstep(0.72, 1.0, progress))
 	if style in ["drop", "rise"]:
 		var direction_y := 1.0 if style == "drop" else -1.0
+		_motes(finish, 9, 54.0, direction_y * 56.0, fade)
 		for i in 3:
 			var point := finish + Vector2((i - 1) * 36.0, direction_y * (-42.0 + 66.0 * progress + 8.0 * abs(i - 1)))
 			var chevron := PackedVector2Array([point + Vector2(-9, -5 * direction_y), point + Vector2(0, 5 * direction_y), point + Vector2(9, -5 * direction_y)])
@@ -31,7 +32,20 @@ func _draw() -> void:
 	var side := direction.orthogonal()
 	var travel := smoothstep(0.06, 0.82, progress)
 	var head := start.lerp(finish, travel)
+	# A soft halo and a bright core make the trajectory readable over the field.
+	draw_circle(head, 24.0, Color(tint, fade * 0.12), true, -1.0, true)
+	for i in 7:
+		var trail := start.lerp(finish, maxf(0.0, travel - i * 0.055))
+		trail += side * sin(i * 2.4 + progress * TAU) * (7.0 + i * 2.0)
+		_shard(trail, 5.5 - i * 0.42, direction.angle(), Color(tint.darkened(0.22), fade * 0.72))
 	match style:
+		"bolt":
+			var points := PackedVector2Array([start])
+			for i in range(1, 8):
+				points.append(start.lerp(head, i / 8.0) + side * (14.0 if i % 2 else -14.0) * travel)
+			points.append(head)
+			draw_polyline(points, Color(tint.darkened(0.27), fade * 0.78), 10.0, true)
+			draw_polyline(points, Color(Color.WHITE, fade), 3.5, true)
 		"voice":
 			for i in 4:
 				var p := start.lerp(finish, maxf(0.0, travel - i * 0.13))
@@ -74,6 +88,34 @@ func _draw_self(fade: float) -> void:
 	var p := progress
 	var center := start
 	match style:
+		"self_impact", "self_impact_heavy":
+			var heavy := style == "self_impact_heavy"
+			var radius := 92.0 if heavy else 64.0
+			_waves(center, 0.03, 0.12, radius, 0.8, fade)
+			_motes(center, 15 if heavy else 9, radius, 12.0, fade)
+			for i in (8 if heavy else 5):
+				var axis := Vector2.from_angle(TAU * i / (8.0 if heavy else 5.0) + 0.21)
+				var edge := center + axis * (25.0 + radius * p)
+				draw_line(edge - axis * (12.0 + 18.0 * (1.0 - p)), edge, Color(tint, fade), 3.0, true)
+		"self_heal", "self_warp", "self_charge", "self_status", "self_faint":
+			var lift := 90.0 if style in ["self_heal", "self_warp"] else -48.0 if style == "self_faint" else 18.0
+			var radius := 45.0 if style == "self_status" else 77.0
+			_waves(center + Vector2(0, 30), 0.02, 0.16, radius, 0.38, fade)
+			_motes(center, 8 if style == "self_status" else 13, radius, -lift, fade)
+			if style == "self_heal":
+				for i in 4:
+					var point := center + Vector2((i - 1.5) * 28.0, 26.0 - p * (76.0 + i * 9.0))
+					draw_line(point - Vector2(6, 0), point + Vector2(6, 0), ink, 3.0, true)
+					draw_line(point - Vector2(0, 6), point + Vector2(0, 6), ink, 3.0, true)
+		"self_transform", "self_field":
+			var field := style == "self_field"
+			var radius := 193.0 if field else 116.0
+			_waves(center, 0.0, 0.13, radius, 0.62, fade)
+			_motes(center, 20, radius, -27.0, fade)
+			for i in 8:
+				var axis := Vector2.from_angle(TAU * i / 8.0 + p * 0.7)
+				var point := center + axis * radius * (0.42 + 0.48 * p)
+				_shard(point, 10.0 + i % 3, axis.angle(), ink)
 		"self_ideas":
 			var radius := lerpf(65.0, 15.0, smoothstep(0.0, 0.67, p))
 			for i in 6:
@@ -155,6 +197,18 @@ func _draw_self(fade: float) -> void:
 				var height := (4.0 + absf(sin(p * 20.0 + i)) * 16.0) * fade
 				var dot := center + Vector2((i - 2) * 21.0, 37)
 				draw_line(dot - Vector2(0, height), dot + Vector2(0, height), ink, 4.0, true)
+	if style in ["self_ideas", "self_ripple", "self_swords", "self_spiral", "self_wings", "self_shell", "self_ice_restore", "self_plates", "self_power", "self_acid", "self_beat"]:
+		_motes(center, 10, 72.0, -20.0, fade * 0.78)
+
+func _motes(center: Vector2, count: int, radius: float, lift: float, fade: float) -> void:
+	var spread := 0.28 + 0.72 * smoothstep(0.0, 0.87, progress)
+	for i in count:
+		var angle := TAU * i / count + sin(i * 2.6) * 0.24
+		var scale := 0.62 + 0.12 * (i % 4)
+		var point := center + Vector2.from_angle(angle) * radius * spread * scale
+		point.y += lift * progress
+		var color := tint.darkened(0.20) if i % 3 else tint.lightened(0.50)
+		_shard(point, 2.8 + i % 4, angle + progress * 2.1, Color(color, fade * 0.84))
 
 func _waves(center: Vector2, delay: float, interval: float, radius: float, aspect: float, fade: float) -> void:
 	for i in 3:

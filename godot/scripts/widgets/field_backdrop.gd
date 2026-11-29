@@ -65,7 +65,12 @@ func _draw() -> void:
 		var tint: Color = TINTS.get(_terrain, Color.WHITE)
 		for i in 5:
 			var y := size.y * (0.79 + i * 0.04)
-			draw_rect(Rect2(0.0, y, size.x, size.y * 0.04), Color(tint, 0.025 + i * 0.012))
+			draw_rect(Rect2(0.0, y, size.x, size.y * 0.04), Color(tint, 0.035 + i * 0.014))
+		for i in 16:
+			var rise := fposmod(_time * (0.19 + i % 3 * 0.024) + i * 0.31, 1.0)
+			var x := fposmod(i * 0.618, 1.0) * size.x + 8.0 * sin(rise * TAU + i)
+			var point := Vector2(clampf(x, 8.0, maxf(8.0, size.x - 8.0)), size.y * (0.95 - 0.23 * rise))
+			draw_circle(point, 2.0 + i % 3, Color(tint.darkened(0.18), sin(rise * PI) * 0.36), true, -1.0, true)
 	if _room_mix > 0.0:
 		_draw_room()
 
@@ -80,13 +85,13 @@ func _draw_weather(weather: String, strength: float) -> void:
 			var x := size.x * (0.03 + i * 0.14) + sin(_time * 0.54 + i * 0.6) * 14.0
 			draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 27, 0), Vector2(x + width, size.y), Vector2(x + width - 42, size.y)]), Color(tint, 0.026 * strength))
 		return
-	for i in 31:
+	for i in 42:
 		var seed := float(i)
 		var origin := Vector2(fposmod(seed * 0.618, 1.0) * (size.x + 48.0), fposmod(seed * 0.381, 1.0) * (size.y + 48.0))
 		var point := origin
 		match weather:
-			"비": point += Vector2(-126.0, 390.0) * _time
-			"모래바람": point += Vector2(230.0 + 6.0 * (i % 5), 24.0) * _time
+			"비": point += Vector2(-104.0, 326.0) * _time
+			"모래바람": point += Vector2(192.0 + 6.0 * (i % 5), 20.0) * _time
 			"눈": point += Vector2(sin(_time * 0.85 + seed) * 18.0, (35.0 + i % 5 * 9.0) * _time)
 		point = Vector2(fposmod(point.x, size.x + 48), fposmod(point.y, size.y + 48)) - Vector2(24, 24)
 		var ink := Color(tint, (0.32 + 0.07 * (i % 4)) * strength)
@@ -116,7 +121,11 @@ func _draw_room() -> void:
 		var points := PackedVector2Array()
 		for corner in 5:
 			points.append(center + (Vector2.from_angle(TAU * corner / 4.0) * radius).rotated(angle))
+		draw_polyline(points, Color(tint, accent * 0.20), 9.0, true)
 		draw_polyline(points, Color(tint, accent), 2.4, true)
+		for corner in 4:
+			var glint := 0.50 + 0.50 * sin(_time * 1.7 - i * 0.56 + corner * 0.81)
+			draw_circle(points[corner], 2.0 + glint * 2.5, Color(tint, accent * glint), true, -1.0, true)
 
 func _oval(center: Vector2, radius: Vector2, ink: Color) -> void:
 	var points := PackedVector2Array()
