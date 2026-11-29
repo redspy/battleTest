@@ -547,7 +547,8 @@
           },
           "battleAbility": "Water Absorb",
           "weightKg": 220,
-          "assetSource": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/131.gif"
+          "assetSource": "https://namu.wiki/w/%EB%9D%BC%ED%94%84%EB%9D%BC%EC%8A%A4",
+          "assetUrl": "https://i.namu.wiki/i/HEnFzvq_uVxcAdcMMtDr7lScDr-aAGiuij5T4Vhxla6v_FcHMA83VNlttYUtH5mdRIVjzyRdmtZNTMOJAIBwGg.gif"
         },
         {
           "id": "gmax",
@@ -1259,7 +1260,8 @@
           },
           "battleAbility": "Super Luck",
           "weightKg": 38,
-          "assetSource": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/468.gif"
+          "assetSource": "https://namu.wiki/w/%ED%86%A0%EA%B2%8C%ED%82%A4%EC%8A%A4",
+          "assetUrl": "https://i.namu.wiki/i/FRDDEm2WFLQt3-ejI6n8GngwfxiwfQn7PvKG3oU75Co3zbGMQLwHUaHEh4pyPxKwrivjKdqAijc1oubOkCI0Lg.gif"
         }
       ]
     },
@@ -2175,7 +2177,8 @@
           },
           "battleAbility": "Ice Face",
           "weightKg": 89,
-          "assetSource": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/875.gif"
+          "assetSource": "https://namu.wiki/w/%EB%B9%99%ED%81%90%EB%B3%B4",
+          "assetUrl": "https://i.namu.wiki/i/-Fy5h_vck2d0x4oN-kZjey7MMd-nMkQSMY1jdL0C_hElDycoBnJnxYdpaELugLp0bPFhSDzd1PyKPmtIHU-4LQ.gif"
         },
         {
           "id": "noice",
@@ -2191,7 +2194,8 @@
           },
           "battleAbility": "Ice Face",
           "weightKg": 89,
-          "assetSource": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/10185.gif"
+          "assetSource": "https://namu.wiki/w/%EB%B9%99%ED%81%90%EB%B3%B4",
+          "assetUrl": "https://i.namu.wiki/i/_jOek_uuOLCeDAInz3khHqqS7QJCNytELeQ7iE24E7CrWIOvLaeVtl7RrAKaqKTN-ifUJ9l9YZe5hzOmKcrL8g.gif"
         }
       ]
     },
