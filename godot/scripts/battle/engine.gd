@@ -356,11 +356,16 @@ static func _type_of(mon: Dictionary) -> String:
 	return str(mon["types"][0])
 
 ## 싱글의 기본 피해, 난수, 자속, 상성. 수비 태세는 앱의 배율을 사용한다.
-static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: int, s := {}, critical := false) -> int:
+static func _damage_step(trace: Variant, label: String, factor: float) -> void:
+	if trace != null:
+		trace.append("%s ×%s" % [label, str(snappedf(factor, 0.01)).trim_suffix(".0")])
+
+static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: int, s := {}, critical := false, trace: Variant = null) -> int:
 	if mv.get("power") == null or (mv.get("sound", false) and defender.get("ability") == "Soundproof" and att.get("ability") != "Mold Breaker"):
 		return 0
 	var multiplier := float(_move_effectiveness(mv, defender, att)[0])
 	if multiplier == 0.0:
+		_damage_step(trace, "타입·특성 무효", 0.0)
 		return 0
 	var special: bool = mv.get("damageClass") == "special"
 	var attack_key := "spa" if special else "atk"
@@ -374,60 +379,87 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 		if int(defender.get(defense_key, 0)) > 0:
 			defense = int(defender["stats"][defense_key])
 	if att.get("gmaxTurns", 0) == 0 and att.get("item") == ("Choice Specs" if special else "Choice Band"):
+		_damage_step(trace, "구애안경" if special else "구애머리띠", 1.5)
 		attack = floori(attack * 1.5)
 	if not special and att.get("ability") == "Hustle":
+		_damage_step(trace, "의욕", 1.5)
 		attack = floori(attack * 1.5)
 	if special and att.get("ability") == "Solar Power" and s.get("weather") == "쾌청":
+		_damage_step(trace, "선파워", 1.5)
 		attack = floori(attack * 1.5)
 	if defender.get("ability") == "Thick Fat" and att.get("ability") != "Mold Breaker" and mv["type"] in ["불꽃", "얼음"]:
+		_damage_step(trace, "두꺼운지방", 0.5)
 		attack = maxi(1, floori(attack * 0.5))
 	if att.get("id") == "pikachu" and att.get("item") == "Light Ball" and not att.get("itemUsed", false):
+		_damage_step(trace, "전기구슬", 2.0)
 		attack *= 2
 	if defender.get("canEvolve", false) and defender.get("item") == "Eviolite" and not defender.get("itemUsed", false):
+		_damage_step(trace, "진화의휘석", 1.5)
 		defense = floori(defense * 1.5)
 	var power := int(mv["power"])
 	if att.get("ability") == "Strong Jaw" and not mv.get("maxMove", false) and (mv.get("bite", false) or move_name(mv) == "Crunch"):
+		_damage_step(trace, "옹골찬턱", 1.5)
 		power = floori(power * 1.5)
 	if att.get("ability") == "Sharpness" and mv.get("slicing", false) and not mv.get("maxMove", false):
+		_damage_step(trace, "예리함", 1.5)
 		power = floori(power * 1.5)
 	if att.get("ability") == "Sand Force" and s.get("weather") == "모래바람" and mv["type"] in ["땅", "바위", "강철"]:
+		_damage_step(trace, "모래의힘", 1.3)
 		power = floori(power * 1.3)
 	if att.get("ability") == "Supreme Overlord" and s.has("sides"):
 		var fainted: int = s["sides"][int(att["seat"])]["faints"]
+		_damage_step(trace, "총대장", 1.0 + mini(5, fainted) * 0.1)
 		power = floori(power * (1.0 + mini(5, fainted) * 0.1))
 	if att.get("ability") == "Mega Launcher" and move_name(mv) in ["Dark Pulse", "Aura Sphere", "Terrain Pulse", "Dragon Pulse", "Water Pulse"]:
+		_damage_step(trace, "메가런처", 1.5)
 		power = floori(power * 1.5)
 	if att.get("ability") == "Iron Fist" and move_name(mv) in ["Ice Punch", "Drain Punch", "Bullet Punch", "Mach Punch"]:
+		_damage_step(trace, "철주먹", 1.2)
 		power = floori(power * 1.2)
 	if att.get("ability") == "Technician" and power <= 60 and not mv.get("typeless", false):
+		_damage_step(trace, "테크니션", 1.5)
 		power = floori(power * 1.5)
 	var booster: String = { "Charcoal": "불꽃", "Magnet": "전기", "Sharp Beak": "비행", "Fairy Feather": "페어리", "Mystic Water": "물", "Black Glasses": "악", "Miracle Seed": "풀" }.get(att.get("item", ""), "")
 	if booster == mv["type"]:
+		_damage_step(trace, "타입 강화 도구", 1.2)
 		power = floori(power * 1.2)
 	if att.get("ability") == "Tough Claws" and mv.get("contact", false) and not mv.get("maxMove", false):
+		_damage_step(trace, "단단한발톱", 1.3)
 		power = floori(power * 1.3)
 	if mv["type"] == "페어리" and (att.get("ability") == "Fairy Aura" or defender.get("ability") == "Fairy Aura"):
+		_damage_step(trace, "페어리오라", 4.0 / 3.0)
 		power = floori(power * (4.0 / 3.0))
 	var pinch_type: String = { "Blaze": "불꽃", "Overgrow": "풀", "Torrent": "물", "Swarm": "벌레" }.get(att.get("ability", ""), "")
 	if pinch_type == mv["type"] and int(att["hp"]) * 3 <= int(att["max"]):
+		_damage_step(trace, "위기 특성", 1.5)
 		power = floori(power * 1.5)
 	if move_name(mv) == "Earthquake" and s.get("terrain") == "그래스필드" and _grounded(defender):
+		_damage_step(trace, "그래스필드 · 지진", 0.5)
 		power = floori(power * 0.5)
-	if _grounded(att) and { "풀": "그래스필드", "전기": "일렉트릭필드", "에스퍼": "사이코필드" }.get(mv["type"], "") == s.get("terrain", "-"):
+	if _grounded(att) and { "풀": "그래스필드", "전기": "일렉트릭필드", "에스퍼": "사이코필드" }.get(mv["type"], "-") == s.get("terrain", ""):
+		_damage_step(trace, str(s["terrain"]), 1.3)
 		power = roundi(power * 1.3)
 	if special and "바위" in defender["types"] and s.get("weather") == "모래바람":
+		_damage_step(trace, "모래바람 · 특수방어", 1.5)
 		defense = floori(defense * 1.5)
 	if not special and "얼음" in defender["types"] and s.get("weather") == "눈":
+		_damage_step(trace, "눈 · 방어", 1.5)
 		defense = floori(defense * 1.5)
 	var base := floori(floori(22.0 * power * attack / defense) / 50.0) + 2
+	if trace != null:
+		trace.push_front("위력 %d · %s %d / %s %d · 기본 피해 %d" % [power, "특수공격" if special else "공격", attack, "특수방어" if special else "방어", defense, base])
 	var weather: String = s.get("weather", "")
 	if (mv["type"] == "불꽃" and weather == "쾌청") or (mv["type"] == "물" and weather == "비"):
+		_damage_step(trace, weather, 1.5)
 		base = floori(base * 1.5)
 	elif (mv["type"] == "불꽃" and weather == "비") or (mv["type"] == "물" and weather == "쾌청"):
+		_damage_step(trace, weather, 0.5)
 		base = floori(base * 0.5)
 	if critical:
+		_damage_step(trace, "급소", 1.5)
 		base = floori(base * 1.5)
 	var result := floori(base * roll / 100.0)
+	_damage_step(trace, "난수", roll / 100.0)
 	if not mv.get("typeless", false):
 		var original: Array = att.get("originalTypes", att["types"])
 		var old_stab: bool = mv["type"] in original
@@ -436,25 +468,34 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 			var stab := 2.0 if old_stab and tera_stab else 1.5
 			if att.get("ability") == "Adaptability" and (not att.get("terastallized", false) or tera_stab):
 				stab = 2.25 if old_stab and tera_stab else 2.0
+			_damage_step(trace, "자속·적응력" if att.get("ability") == "Adaptability" else "자속", stab)
 			result = floori(result * stab)
+	_damage_step(trace, "타입 상성", multiplier)
 	result = floori(result * multiplier)
 	if not special and att.get("status") == "화상":
+		_damage_step(trace, "화상", 0.5)
 		result = floori(result * 0.5)
 	if att.get("item") == "Life Orb":
+		_damage_step(trace, "생명의구슬", 1.3)
 		result = floori(result * 1.3)
 	if defender.get("ability") == "Multiscale" and defender["hp"] == defender["max"] and att.get("ability") != "Mold Breaker":
+		_damage_step(trace, "멀티스케일", 0.5)
 		result = floori(result * 0.5)
 	if critical and att.get("ability") == "Sniper":
+		_damage_step(trace, "스나이퍼", 1.5)
 		result = floori(result * 1.5)
 	if s.get("terrain") == "미스트필드" and mv["type"] == "드래곤" and _grounded(defender):
+		_damage_step(trace, "미스트필드", 0.5)
 		result = floori(result * 0.5)
 	if not critical and att.get("ability") != "Infiltrator" and s.has("sides"):
 		var side: Dictionary = s["sides"][int(defender["seat"])]
 		if int(side.get("auroraVeil", 0)) > 0 or int(side.get("lightScreen" if special else "reflect", 0)) > 0:
+			_damage_step(trace, "오로라베일" if int(side.get("auroraVeil", 0)) > 0 else ("빛의장막" if special else "리플렉터"), 0.5)
 			result = floori(result * 0.5)
 	if defender["guard"] and not _is_feint(mv):
 		var pierces := _pierces_guard(att, defender, mv)
 		var max_chip: bool = mv.get("maxMove", false) and defender.get("guardMove") != "max"
+		_damage_step(trace, "방어 관통" if pierces or max_chip else "방어", 0.25 if pierces or max_chip else 0.0)
 		return maxi(1, floori(result * 0.25)) if pierces or max_chip else 0
 	return maxi(1, result)
 
@@ -660,11 +701,27 @@ static func _resolve_turn(s: Dictionary) -> Array:
 		var mv := _effective_move(s, mon, str(c["id"]))
 		var pri := _move_priority(mon, mv)
 		var speed := _speed(s, seat)
-		order.append({ "seat": seat, "pri": pri, "spd": -speed if s["trickRoom"] > 0 else speed, "tie": _rand(s) })
+		order.append({ "seat": seat, "pri": pri, "spd": -speed if s["trickRoom"] > 0 else speed, "tie": _rand(s),
+			"name": Data.display_name(mon["set"], mon["id"], mon["form"]), "speed": speed, "basePriority": int(mv.get("priority", 0)) })
 	order.sort_custom(func(a, b):
 		if a["pri"] != b["pri"]: return a["pri"] > b["pri"]
 		if a["spd"] != b["spd"]: return a["spd"] > b["spd"]
 		return a["tie"] > b["tie"])
+	if not order.is_empty():
+		var reason := "교체 후 남은 기술" if not switches.is_empty() else "기술 선택"
+		if order.size() == 2:
+			if order[0]["pri"] != order[1]["pri"]:
+				reason = "우선도가 높은 기술부터 행동"
+			elif order[0]["speed"] == order[1]["speed"]:
+				reason = "우선도와 스피드가 같아 무작위로 결정"
+			else:
+				reason = "트릭룸 · 느린 쪽이 먼저 행동" if s["trickRoom"] > 0 else "스피드가 빠른 쪽이 먼저 행동"
+		var details: Array = order.map(func(action):
+			var row: Dictionary = action.duplicate()
+			row.erase("tie")
+			row.erase("spd")
+			return row)
+		s["turnOrderLog"] = {"e": "order", "actions": details, "reason": reason, "room": s["trickRoom"]}
 	s["pendingMoves"] = order
 	_continue_turn(s, ev)
 	return ev
@@ -691,6 +748,9 @@ static func _continue_turn(s: Dictionary, ev: Array) -> void:
 				return
 			s.erase("pivotSeat")
 	s.erase("pendingMoves")
+	if s.has("turnOrderLog"):
+		ev.append(s["turnOrderLog"])
+		s.erase("turnOrderLog")
 	_finish_turn(s, ev)
 
 static func _finish_turn(s: Dictionary, ev: Array) -> void:
@@ -1062,7 +1122,9 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 		var eff := _move_effectiveness(mv, foe, mon)
 		if move_id in ["Brick Break", "Psychic Fangs"] and not mv.get("maxMove", false) and float(eff[0]) > 0.0:
 			_clear_side(foe_side, SCREENS.keys())
+		var initial_power := int(mv["power"])
 		mv = _power_for_order(mv, not foe.get("acted", false) or foe.get("switchedThisTurn", false))
+		var doubled := int(mv["power"]) != initial_power
 		var weight := float(Data.form(foe["set"], foe["id"], foe["form"]).get("weightKg", 0))
 		if move_id in ["Grass Knot", "Low Kick", "Heavy Slam"] and not mv.get("maxMove", false) and foe["gmaxTurns"] > 0:
 			ev.append({ "e": "status", "seat": foe_seat, "what": "거다이맥스 상대에게 통하지 않는다" })
@@ -1079,38 +1141,53 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 			if int(mon["hp"]) <= 0 or int(foe["hp"]) <= 0:
 				break
 			var critical := not retaliate and _critical(s, mon, foe, mv)
-			var hit := (reflected if float(eff[0]) > 0.0 else 0) if retaliate else damage(mon, foe, mv, 85 + int(_rand(s) * 16.0), s, critical)
+			var trace: Array = []
+			if doubled:
+				_damage_step(trace, "선공·교체 상대 위력", 2.0)
+			var hit := 0
+			if retaliate:
+				hit = reflected if float(eff[0]) > 0.0 else 0
+				trace.append("받은 피해 %d ×2%s" % [reflected / 2, " · 타입 무효" if hit == 0 else ""])
+			else:
+				hit = damage(mon, foe, mv, 85 + int(_rand(s) * 16.0), s, critical, trace)
 			connected = connected or hit > 0
 			if move_id == "Super Fang" and int(hit) > 0:
 				hit = maxi(1, floori(float(foe["hp"]) / 2.0))
+				trace = ["상대의 현재 HP %d ×0.5" % int(foe["hp"])]
 			if hit > 0 and decoy_blocks and int(foe.get("substitute", 0)) > 0:
 				var absorbed := mini(hit, int(foe["substitute"]))
 				foe["substitute"] -= absorbed
 				dealt += absorbed
-				ev.append({"e": "substitute", "seat": foe_seat, "hp": foe["substitute"], "what": "파괴" if foe["substitute"] == 0 else "피격"})
+				ev.append({"e": "substitute", "seat": foe_seat, "hp": foe["substitute"], "what": "파괴" if foe["substitute"] == 0 else "피격", "amount": absorbed, "trace": trace})
 				continue
 			if hit > 0 and foe["form"] == "base" and mon["ability"] != "Mold Breaker":
 				if foe["id"] == "mimikyu" and foe["ability"] == "Disguise":
 					_change_face(foe, foe_seat, "busted", "disguise_break", "탈이 벗겨졌다", ev)
+					ev.append({"e": "damage_note", "seat": foe_seat, "what": "탈이 공격 피해를 막았습니다", "trace": trace})
 					_chip_damage(foe, foe_seat, maxi(1, floori(float(foe["stats"]["hp"]) / 8.0)), ev, "탈")
 					_check_sitrus(foe, foe_seat, mon, ev)
 					continue
 				if foe["id"] == "eiscue" and foe["ability"] == "Ice Face" and mv.get("damageClass") == "physical":
 					_change_face(foe, foe_seat, "noice", "ice_break", "아이스페이스가 깨졌다", ev)
+					ev.append({"e": "damage_note", "seat": foe_seat, "what": "아이스페이스가 공격 피해를 막았습니다", "trace": trace})
 					continue
 			var resist_berry: String = { "Chople Berry": "격투", "Passho Berry": "물", "Kasib Berry": "고스트", "Occa Berry": "불꽃", "Haban Berry": "드래곤" }.get(foe["item"], "")
 			if hit > 0 and not retaliate and resist_berry == mv["type"] and float(eff[0]) > 1.0 and not foe["itemUsed"] and mon["ability"] != "Unnerve":
 				foe["itemUsed"] = true
+				_damage_step(trace, "반감 열매", 0.5)
 				hit = maxi(1, floori(hit * 0.5))
 			var sturdy: bool = foe["ability"] == "Sturdy" and mon["ability"] != "Mold Breaker"
 			if hit >= int(foe["hp"]) and foe["hp"] == foe["max"] and (sturdy or (foe["item"] == "Focus Sash" and not foe["itemUsed"])):
 				hit = int(foe["hp"]) - 1
+				trace.append("HP 1로 버팀 · %s" % ("옹골참" if sturdy else "기합의띠"))
 				if not sturdy:
 					foe["itemUsed"] = true
 				ev.append({ "e": "status", "seat": foe_seat, "what": "쓰러지지 않고 버텼다" })
+			if hit > int(foe["hp"]):
+				trace.append("계산 피해 %d · 남은 HP만 차감" % hit)
 			hit = mini(hit, int(foe["hp"]))
 			foe["hp"] = int(foe["hp"]) - hit
-			ev.append({ "e": "dmg", "seat": foe_seat, "amount": hit, "hp": foe["hp"], "eff": eff[1], "guard": foe["guard"], "critical": critical })
+			ev.append({ "e": "dmg", "seat": foe_seat, "amount": hit, "hp": foe["hp"], "eff": eff[1], "guard": foe["guard"], "critical": critical, "trace": trace })
 			if hit == 0:
 				return
 			dealt += hit

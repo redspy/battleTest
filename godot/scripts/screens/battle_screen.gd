@@ -66,6 +66,9 @@ var _conditions: HFlowContainer
 var _backdrop: Control
 var _arena_effects: Node2D
 var _log: Label
+var _history: Array[Dictionary] = []
+var _history_cursor := 0
+var _history_group: VBoxContainer
 var _decoys: Array[Control] = [null, null]
 var _hp_bars: Array[ProgressBar] = [null, null]
 var _hp_tweens: Array[Tween] = [null, null]
@@ -173,15 +176,19 @@ func _ready() -> void:
 			row.add_child(card[0])
 		positions.add_child(row)
 
-	var logp := UI.panel(UI.BG_DEEP, 14)
-	var lm := UI.margin(12)
+	var log_card := Lay.tap_card(UI.BG_DEEP, 12)
+	var log_button: TapArea = log_card[0]
+	log_button.tapped.connect(_show_history)
+	var log_row := HBoxContainer.new()
+	log_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_log = Lay.wrap("", 24, UI.TEXT)
 	_log.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_log.custom_minimum_size = Vector2(0, 48)
 	_log.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lm.add_child(_log)
-	logp.add_child(lm)
-	col.add_child(logp)
+	log_row.add_child(_log)
+	log_row.add_child(UI.label("기록 ›", 21, UI.ACCENT))
+	(log_card[1] as VBoxContainer).add_child(log_row)
+	col.add_child(log_button)
 
 	var action_scroll := ScrollContainer.new()
 	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -323,6 +330,9 @@ func _show_roster() -> void:
 func _show_matchups() -> void:
 	_open_status_sheet(&"matchups", "상성")
 
+func _show_history() -> void:
+	_open_status_sheet(&"history", "전투 기록")
+
 func _open_status_sheet(mode: StringName, title: String) -> void:
 	if _b.is_empty() or is_instance_valid(_status_layer):
 		return
@@ -339,10 +349,15 @@ func _open_status_sheet(mode: StringName, title: String) -> void:
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sheet.anchor_top = 0.16
 	_sheet_mode = mode
+	_history_cursor = 0
+	_history_group = null
 	_status_content = Lay.page(sheet, title)
 	_draw_status()
 
 func _draw_status() -> void:
+	if _sheet_mode == &"history":
+		_draw_history()
+		return
 	for child in _status_content.get_children():
 		_status_content.remove_child(child)
 		child.queue_free()
@@ -936,7 +951,85 @@ func _float_text(slot: int, text: String, color: Color, font_size := 52) -> void
 	tw.parallel().tween_property(l, "modulate:a", 0.0, _animation_time(0.3)).set_delay(_animation_time(0.4))
 	tw.tween_callback(l.queue_free)
 
+func _draw_history() -> void:
+	if _history_cursor == 0 and _status_content.get_child_count() == 0:
+		_status_content.add_child(Lay.wrap("대전 시작", 22, UI.TEXT_DIM))
+	while _history_cursor < _history.size():
+		var entry := _history[_history_cursor]
+		_history_cursor += 1
+		if entry["kind"] == "turn":
+			_history_group = _status_card(entry["title"])
+			continue
+		if not is_instance_valid(_history_group):
+			_history_group = _status_card("전투 진행")
+		_history_group.add_child(Lay.wrap(entry["title"], 23, UI.TEXT))
+		if not str(entry["detail"]).is_empty():
+			_history_group.add_child(Lay.wrap(entry["detail"], 20, UI.TEXT_DIM))
+
+func _record_event(e: Dictionary) -> void:
+	var seat := int(e.get("seat", 0))
+	var kind := str(e["e"])
+	var title := ""
+	var detail := ""
+	var mon := _name(seat)
+	match kind:
+		"turn":
+			title = "턴 %d" % int(e["n"])
+		"order":
+			title = "행동 순서 · " + str(e["reason"])
+			var lines := PackedStringArray()
+			for action in e["actions"]:
+				var priority := "%+d" % int(action["pri"])
+				if action["pri"] != action["basePriority"]:
+					priority += " (기본 %+d)" % int(action["basePriority"])
+				lines.append("%d. %s  |  우선도 %s · 스피드 %d" % [lines.size() + 1, action["name"], priority, int(action["speed"])])
+			if int(e["room"]) > 0:
+				lines.append("트릭룸 · %d턴 남음" % int(e["room"]))
+			detail = "\n".join(lines)
+		"use":
+			title = "%s의 %s" % [mon, e["name"]]
+		"swap":
+			title = "%s%s 등장" % [_who(seat), Data.species(_set_id, e["id"]).get("ko", e["id"])]
+		"dmg":
+			var source := str(e.get("src", ""))
+			title = "%s · 피해 %d · 남은 HP %d" % [mon, int(e["amount"]), int(e["hp"])]
+			if not source.is_empty():
+				title += " · " + source
+		"heal":
+			title = "%s · HP %d 회복 · 남은 HP %d" % [mon, int(e["amount"]), int(e["hp"])]
+		"substitute":
+			title = "%s · 대타 %s" % [mon, e["what"]]
+			if e.has("amount"):
+				title += " · 피해 %d" % int(e["amount"])
+		"transform":
+			title = "%s · %s" % [mon, e["what"]]
+		"status", "damage_note":
+			title = "%s · %s" % [mon, e["what"]]
+		"field":
+			title = str(e["what"])
+			detail = str(e.get("source", ""))
+		"stage":
+			var changes := PackedStringArray()
+			for entry in e.get("changes", [e]):
+				changes.append("%s %+d" % [STAT_KO.get(entry["stat"], entry["stat"]), int(entry["delta"])])
+			title = "%s · %s" % [mon, " · ".join(changes)]
+			detail = str(e.get("source", ""))
+		"need":
+			title = "%s 교체 대상 선택" % _who(seat).strip_edges()
+		"faint":
+			title = "%s 기절" % mon
+		"over":
+			title = "대전 종료 · " + ("무승부" if e["winner"] < 0 else ("승리" if e["winner"] == _me else "패배"))
+	if title.is_empty():
+		return
+	if e.has("trace"):
+		detail = " · ".join(PackedStringArray(e["trace"]))
+	_history.append({"kind": kind, "title": title, "detail": detail})
+	if _sheet_mode == &"history" and is_instance_valid(_status_content):
+		_draw_history()
+
 func _play(e: Dictionary, final: Dictionary) -> void:
+	_record_event(e)
 	var seat := int(e.get("seat", 0))
 	var slot := _slot(seat)
 	var spr: SpriteAnim = _spr[slot]

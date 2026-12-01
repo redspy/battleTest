@@ -13,6 +13,7 @@ var _tex: Texture2D
 var _meta := {}
 var _t := 0.0
 var _frame := 0
+var _frame_ends_ms := PackedInt32Array()
 
 func _init(p_set := "", p_file := "", p_thumb := false) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -26,6 +27,7 @@ func show_sprite(p_set: String, p_file: String, p_thumb := false) -> void:
 	file = p_file
 	thumb = p_thumb
 	_meta = Data.sprite_meta(set_id, file, thumb)
+	_frame_ends_ms = PackedInt32Array(_meta.get("frameEndsMs", []))
 	var path := Data.sprite_path(set_id, file, thumb)
 	_tex = load(path) if not _meta.is_empty() and ResourceLoader.exists(path) else null
 	_t = randf() * 2.0   # 여러 그림이 똑같이 움직이지 않게
@@ -45,7 +47,12 @@ func _process(delta: float) -> void:
 	if n <= 1:
 		return
 	_t += delta
-	var f := int(_t * float(_meta.get("fps", 10.0))) % n
+	var f: int
+	if _frame_ends_ms.is_empty():
+		f = int(_t * float(_meta.get("fps", 10.0))) % n
+	else:
+		var elapsed_ms := int(fposmod(_t * 1000.0, float(_frame_ends_ms[-1])))
+		f = _frame_ends_ms.bsearch(elapsed_ms, false)
 	if f != _frame:
 		_frame = f
 		queue_redraw()

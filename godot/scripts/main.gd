@@ -649,11 +649,18 @@ func _trick_room_team_test() -> bool:
 		foe["hp"] = 1000
 		var move := BEngine.preview_move(rend, attacker, "Fishious Rend", "")
 		var expected_range := BEngine.damage_range(attacker, foe, move, rend, not already_acted)
-		BEngine._use(rend, 0, "Fishious Rend", [])
+		var damage_events := []
+		BEngine._use(rend, 0, "Fishious Rend", damage_events)
 		if attacker["choiceMove"] != "Fishious Rend":
 			return false
 		var actual := 1000 - int(foe["hp"])
 		if actual < expected_range[0] or actual > expected_range[1] or move["power"] != 85:
+			return false
+		var impacts := damage_events.filter(func(event): return event["e"] == "dmg" and event.has("trace"))
+		if impacts.is_empty():
+			return false
+		var trace: Array = impacts[0]["trace"]
+		if "옹골찬턱 ×1.5" not in trace or "구애머리띠 ×1.5" not in trace or ("선공·교체 상대 위력 ×2" in trace) != (not already_acted):
 			return false
 		rend_damage.append(actual)
 	return rend_damage[0] > rend_damage[1] and rend_damage[1] > 0
@@ -672,6 +679,9 @@ func _trick_room_duration_test() -> bool:
 		var moves := events.filter(func(event): return event["e"] == "use")
 		var first := 1 if round_index in [0, 2, 5] else 0
 		if moves.size() != 2 or moves[0]["seat"] != first or state["trickRoom"] != maxi(0, 4 - round_index):
+			return false
+		var order_logs := events.filter(func(event): return event["e"] == "order")
+		if order_logs.size() != 1 or order_logs[0]["actions"][0]["seat"] != first or order_logs[0]["actions"][0]["speed"] != (180 if first == 1 else 70):
 			return false
 		if round_index == 4 and not events.any(func(event): return event.get("key") == "trickRoom" and event["turns"] == 0):
 			return false
@@ -1120,6 +1130,19 @@ func _shots() -> void:
 			await _wait(screen._animation_time(0.24))
 			await _shot("effect_" + str(event["e"]), 0.0)
 			await _wait(screen._animation_time(0.40))
+	var history_demo := BEngine.create(
+		[{"species": "raichu", "moves": ["Thunderbolt"]}],
+		[{"species": "blastoise", "moves": ["Ice Beam"]}], 7)
+	screen._b = BEngine.view(history_demo, 0)
+	screen._history.clear()
+	BEngine.submit(history_demo, 0, {"k": "move", "id": "Thunderbolt"})
+	var history_events := BEngine.submit(history_demo, 1, {"k": "move", "id": "Ice Beam"})
+	for event in history_events:
+		await screen._play(event, BEngine.view(history_demo, 0))
+	screen._show_history()
+	assert(screen._history_cursor == screen._history.size())
+	await _shot("battle_history")
+	screen.on_back()
 	var caster := { "species": "espathra", "moves": ["Lumina Crash"] }
 	var target := { "species": "pelipper", "moves": ["Protect"] }
 	var rank_demo := BEngine.create([caster], [target], 7)

@@ -12,24 +12,46 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FORCE = process.argv.includes('--force');
 const requestedSet = process.argv.find((arg) => arg.startsWith('--set='))?.slice('--set='.length);
 const SIZES = { big: { long: 384, maxFrames: 30 }, thumb: { long: 160, maxFrames: 12 } };
+const DETAILED_SPRITES = {
+  '0131_lapras': { big: { long: 448, maxFrames: 89 }, thumb: { long: 192, maxFrames: 30 } },
+  '0131_lapras-gmax': { big: { long: 384, maxFrames: 68 }, thumb: { long: 192, maxFrames: 34 } },
+  '0468_togekiss': { big: { long: 448, maxFrames: 48 }, thumb: { long: 192, maxFrames: 24 } },
+};
+const SHARED_FORM_CANVASES = {
+  '0778_mimikyu_busted': { width: 442, height: 503 },
+};
 
-async function sheet(src, dst, { long, maxFrames }) {
+async function sheet(src, dst, { long, maxFrames }, previous, detailed, canvas) {
   const meta = await sharp(src).metadata();
   const pages = meta.pages ?? 1, w = meta.width, h = meta.pageHeight ?? meta.height;
   const step = Math.max(1, Math.ceil(pages / maxFrames));
   const idx = []; for (let i = 0; i < pages; i += step) idx.push(i);
-  const k = long / Math.max(w, h), fw = Math.round(w * k), fh = Math.round(h * k);
-  const cols = Math.ceil(Math.sqrt(idx.length)), rows = Math.ceil(idx.length / cols);
+  const canvasW = canvas?.width ?? w, canvasH = canvas?.height ?? h;
+  const k = long / Math.max(canvasW, canvasH), fw = Math.round(canvasW * k), fh = Math.round(canvasH * k);
+  const frameScale = Math.min(fw / w, fh / h);
+  const frameW = canvas ? Math.round(w * frameScale) : fw;
+  const frameH = canvas ? Math.round(h * frameScale) : fh;
+  const cols = Math.min(Math.ceil(Math.sqrt(idx.length)), Math.floor(4096 / fw));
+  const rows = Math.ceil(idx.length / cols);
   const delay = (meta.delay?.[0] || 30) * step;
   const out = { cols, rows, frames: idx.length, fw, fh, fps: Math.round((1000 / delay) * 10) / 10 };
-  if (!FORCE && existsSync(dst) && statSync(dst).mtimeMs > statSync(src).mtimeMs) return out;
+  if (detailed) {
+    let elapsed = 0;
+    out.frameEndsMs = idx.map((start, i) => {
+      const end = idx[i + 1] ?? pages;
+      for (let frame = start; frame < end; frame++) elapsed += meta.delay?.[frame] || 30;
+      return elapsed;
+    });
+  }
+  const hasCurrentSettings = (!detailed && !canvas) || JSON.stringify(previous) === JSON.stringify(out);
+  if (!FORCE && hasCurrentSettings && existsSync(dst) && statSync(dst).mtimeMs > statSync(src).mtimeMs) return out;
   const comps = [];
   for (let n = 0; n < idx.length; n++) {
-    const input = await sharp(src, { page: idx[n] }).resize(fw, fh, { fit: 'fill' }).ensureAlpha().png().toBuffer();
-    comps.push({ input, left: (n % cols) * fw, top: Math.floor(n / cols) * fh });
+    const input = await sharp(src, { page: idx[n] }).resize(frameW, frameH, { fit: 'fill' }).ensureAlpha().png().toBuffer();
+    comps.push({ input, left: (n % cols) * fw + Math.floor((fw - frameW) / 2), top: Math.floor(n / cols) * fh + fh - frameH });
   }
   await sharp({ create: { width: cols * fw, height: rows * fh, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite(comps).webp({ quality: 82, alphaQuality: 90 }).toFile(dst);
+    .composite(comps).webp({ quality: detailed ? 96 : 82, alphaQuality: detailed ? 100 : 90 }).toFile(dst);
   return out;
 }
 
@@ -43,6 +65,8 @@ for (const set of requestedSet ? [requestedSet] : readdirSync(join(ROOT, 'data')
   const sp = JSON.parse(readFileSync(join(dir, 'species.json'), 'utf8'));
   const gifRoot = join(ROOT, sp.gifRoot);
   const folders = readdirSync(gifRoot).filter((d) => /^\d{4}_/.test(d));
+  const manifest = join(outData, 'sprites.json');
+  const previous = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : {};
   const sprites = {};
   let made = 0, missing = 0;
   for (const s of sp.species) {
@@ -51,14 +75,17 @@ for (const set of requestedSet ? [requestedSet] : readdirSync(join(ROOT, 'data')
       if (!form.file || form.file.startsWith("emblem:")) continue;
       const src = folder ? join(gifRoot, folder, form.file + '.gif') : '';
       if (!src || !existsSync(src)) { console.warn(`  없음: ${form.file}.gif`); missing++; continue; }
+      const detailed = DETAILED_SPRITES[form.file];
+      const canvas = SHARED_FORM_CANVASES[form.file];
+      const sizes = detailed ?? SIZES;
       sprites[form.file] = {
-        big: await sheet(src, join(outSpr, form.file + '.webp'), SIZES.big),
-        thumb: await sheet(src, join(outSpr, form.file + '_t.webp'), SIZES.thumb),
+        big: await sheet(src, join(outSpr, form.file + '.webp'), sizes.big, previous[form.file]?.big, detailed, canvas),
+        thumb: await sheet(src, join(outSpr, form.file + '_t.webp'), sizes.thumb, previous[form.file]?.thumb, detailed, canvas),
       };
       made++;
     }
   }
-  writeFileSync(join(outData, 'sprites.json'), JSON.stringify(sprites));
+  writeFileSync(manifest, JSON.stringify(sprites));
   const bytes = readdirSync(outSpr).filter((f) => f.endsWith('.webp')).reduce((a, f) => a + statSync(join(outSpr, f)).size, 0);
   console.log(`${set}: 그림 ${made}개 (없음 ${missing}), 시트 합계 ${(bytes / 1e6).toFixed(1)}MB`);
 }
