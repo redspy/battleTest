@@ -2807,6 +2807,128 @@
           "assetSource": "https://namu.wiki/w/%EB%B8%8C%EB%A6%AC%EB%91%90%EB%9D%BC%EC%8A%A4"
         }
       ]
+    },
+    {
+      "id": "mewtwo",
+      "no": 150,
+      "en": "Mewtwo",
+      "ko": "뮤츠",
+      "types": [
+        "에스퍼"
+      ],
+      "role": "고속 특수 돌파",
+      "roleText": "고속 특수 돌파",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0150_mewtwo_base",
+          "baseStats": {
+            "hp": 106,
+            "atk": 110,
+            "def": 90,
+            "spa": 154,
+            "spd": 90,
+            "spe": 130
+          },
+          "battleAbility": "Pressure",
+          "weightKg": 122,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Mewtwo_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/b/b2/latest/20240103104647/Mewtwo_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "palkia",
+      "no": 484,
+      "en": "Palkia",
+      "ko": "펄기아",
+      "types": [
+        "물",
+        "드래곤"
+      ],
+      "role": "물·드래곤 돌파",
+      "roleText": "물·드래곤 돌파",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0484_palkia_base",
+          "baseStats": {
+            "hp": 90,
+            "atk": 120,
+            "def": 100,
+            "spa": 150,
+            "spd": 120,
+            "spe": 100
+          },
+          "battleAbility": "Pressure",
+          "weightKg": 336,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Palkia_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/4/45/latest/20240103110114/Palkia_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "zamazenta",
+      "no": 889,
+      "en": "Zamazenta",
+      "ko": "자마젠타",
+      "types": [
+        "격투"
+      ],
+      "role": "물리 방어 및 역공",
+      "roleText": "물리 방어 및 역공",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0889_zamazenta_base",
+          "baseStats": {
+            "hp": 92,
+            "atk": 120,
+            "def": 115,
+            "spa": 80,
+            "spd": 115,
+            "spe": 138
+          },
+          "battleAbility": "Dauntless Shield",
+          "weightKg": 210,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Zamazenta_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/d/d3/latest/20240103104610/Zamazenta_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "miraidon",
+      "no": 1008,
+      "en": "Miraidon",
+      "ko": "미라이돈",
+      "types": [
+        "전기",
+        "드래곤"
+      ],
+      "role": "전기 필드 특수 에이스",
+      "roleText": "전기 필드 특수 에이스",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "1008_miraidon_base",
+          "baseStats": {
+            "hp": 100,
+            "atk": 85,
+            "def": 100,
+            "spa": 135,
+            "spd": 115,
+            "spe": 135
+          },
+          "battleAbility": "Hadron Engine",
+          "weightKg": 240,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Miraidon_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/9/97/latest/20240103111243/Miraidon_HOME.webm"
+        }
+      ]
     }
   ]
 }

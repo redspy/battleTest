@@ -3310,6 +3310,87 @@
           "chance": 20
         }
       ]
+    },
+    "Psystrike": {
+      "ko": "사이코브레이크",
+      "en": "Psystrike",
+      "type": "에스퍼",
+      "category": "attack",
+      "desc": "특수공격과 상대의 방어로 피해를 계산합니다.",
+      "power": 100,
+      "damageClass": "special",
+      "accuracy": 100,
+      "target": "normal",
+      "priority": 0,
+      "contact": false,
+      "sound": false,
+      "pp": 10,
+      "defenseStat": "def"
+    },
+    "Spacial Rend": {
+      "ko": "공간절단",
+      "en": "Spacial Rend",
+      "type": "드래곤",
+      "category": "attack",
+      "desc": "급소에 맞기 쉽습니다.",
+      "power": 100,
+      "damageClass": "special",
+      "accuracy": 95,
+      "target": "normal",
+      "priority": 0,
+      "contact": false,
+      "sound": false,
+      "pp": 5,
+      "critRatio": 1,
+      "slicing": true
+    },
+    "Body Press": {
+      "ko": "바디프레스",
+      "en": "Body Press",
+      "type": "격투",
+      "category": "attack",
+      "desc": "자신의 방어로 공격 측 능력치를 계산합니다.",
+      "power": 80,
+      "damageClass": "physical",
+      "accuracy": 100,
+      "target": "normal",
+      "priority": 0,
+      "contact": true,
+      "sound": false,
+      "pp": 10,
+      "attackStat": "def"
+    },
+    "Electro Drift": {
+      "ko": "라이트닝드라이브",
+      "en": "Electro Drift",
+      "type": "전기",
+      "category": "attack",
+      "desc": "효과가 굉장할 때 위력이 약 1.33배가 됩니다.",
+      "power": 100,
+      "damageClass": "special",
+      "accuracy": 100,
+      "target": "normal",
+      "priority": 0,
+      "contact": false,
+      "sound": false,
+      "pp": 5,
+      "superEffectiveBoost": true
+    },
+    "Psyshock": {
+      "ko": "사이코쇼크",
+      "en": "Psyshock",
+      "type": "에스퍼",
+      "category": "attack",
+      "desc": "특수공격과 상대의 방어로 피해를 계산합니다.",
+      "power": 80,
+      "damageClass": "special",
+      "accuracy": 100,
+      "target": "normal",
+      "priority": 0,
+      "contact": false,
+      "sound": false,
+      "pp": 10,
+      "defenseStat": "def"
     }
   },
   "items": {
@@ -3524,6 +3605,11 @@
     "Choice Band": {
       "ko": "구애머리띠",
       "desc": "공격이 1.5배가 되고 처음 쓴 기술로 고정됩니다."
+    },
+    "Choice Specs": {
+      "ko": "구애안경",
+      "en": "Choice Specs",
+      "desc": "특수공격이 1.5배가 되며, 교체 전까지 처음 사용한 기술로 고정됩니다."
     }
   },
   "abilities": {
@@ -3812,6 +3898,16 @@
     "Ice Face": {
       "ko": "아이스페이스",
       "desc": "아이스페이스로 첫 물리 피해를 막습니다. 눈이 시작되거나 눈이 내릴 때 교체로 들어오면 얼음이 복구됩니다."
+    },
+    "Hadron Engine": {
+      "ko": "하드론엔진",
+      "en": "Hadron Engine",
+      "desc": "등장 시 일렉트릭필드를 펼치고, 일렉트릭필드 동안 특수공격이 약 1.33배가 됩니다."
+    },
+    "Dauntless Shield": {
+      "ko": "불굴의방패",
+      "en": "Dauntless Shield",
+      "desc": "배틀 중 처음 등장할 때 방어가 1랭크 올라갑니다."
     }
   },
   "practiceSets": {

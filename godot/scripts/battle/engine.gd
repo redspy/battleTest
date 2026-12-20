@@ -163,7 +163,16 @@ static func _enter(s: Dictionary, seat: int, ev: Array, switching := true) -> vo
 			if extended:
 				source += " · 그라운드코트로 8턴"
 			_field(s, "terrain", "사이코필드", ev, 8 if extended else 5, source)
-		"Electric Surge": _field(s, "terrain", "일렉트릭필드", ev, 5, _source(mon, "abilities", "Electric Surge"))
+		"Electric Surge", "Hadron Engine":
+			var extended: bool = mon["item"] == "Terrain Extender" and not mon["itemUsed"]
+			var source := _source(mon, "abilities", mon["ability"])
+			if extended:
+				source += " · 그라운드코트로 8턴"
+			_field(s, "terrain", "일렉트릭필드", ev, 8 if extended else 5, source)
+		"Dauntless Shield":
+			if not mon.get("dauntlessUsed", false):
+				mon["dauntlessUsed"] = true
+				_stage(mon, seat, "def", 1, ev, _source(mon, "abilities", "Dauntless Shield"))
 		"Misty Surge": _field(s, "terrain", "미스트필드", ev, 5, _source(mon, "abilities", "Misty Surge"))
 		"Intimidate":
 			var foe := active(s, 1 - seat)
@@ -318,7 +327,7 @@ static func _grounded(mon: Dictionary) -> bool:
 static func _speed(s: Dictionary, seat: int) -> int:
 	var mon := active(s, seat)
 	var speed := _stat(mon, "spe")
-	if mon["item"] == "Choice Scarf" and mon["gmaxTurns"] == 0:
+	if mon["item"] == "Choice Scarf" and not mon["itemUsed"] and mon["gmaxTurns"] == 0:
 		speed = floori(speed * 1.5)
 	if s["sides"][seat]["tailwind"] > 0:
 		speed *= 2
@@ -368,8 +377,8 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 		_damage_step(trace, "타입·특성 무효", 0.0)
 		return 0
 	var special: bool = mv.get("damageClass") == "special"
-	var attack_key := "spa" if special else "atk"
-	var defense_key := "spd" if special else "def"
+	var attack_key := str(mv.get("attackStat", "spa" if special else "atk"))
+	var defense_key := str(mv.get("defenseStat", "spd" if special else "def"))
 	var attack_source := defender if move_name(mv) == "Foul Play" else att
 	var attack := int(attack_source["stats"][attack_key]) if defender.get("ability") == "Unaware" else _stat(attack_source, attack_key)
 	var defense := int(defender["stats"][defense_key]) if att.get("ability") == "Unaware" or mv.get("ignoreDefenseBoost", false) else _stat(defender, defense_key)
@@ -378,12 +387,15 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 			attack = int(attack_source["stats"][attack_key])
 		if int(defender.get(defense_key, 0)) > 0:
 			defense = int(defender["stats"][defense_key])
-	if att.get("gmaxTurns", 0) == 0 and att.get("item") == ("Choice Specs" if special else "Choice Band"):
+	if att.get("gmaxTurns", 0) == 0 and not att.get("itemUsed", false) and att.get("item") == ("Choice Specs" if special else "Choice Band"):
 		_damage_step(trace, "구애안경" if special else "구애머리띠", 1.5)
 		attack = floori(attack * 1.5)
 	if not special and att.get("ability") == "Hustle":
 		_damage_step(trace, "의욕", 1.5)
 		attack = floori(attack * 1.5)
+	if special and att.get("ability") == "Hadron Engine" and s.get("terrain") == "일렉트릭필드":
+		_damage_step(trace, "하드론엔진", 4.0 / 3.0)
+		attack = roundi(attack * (5461.0 / 4096.0))
 	if special and att.get("ability") == "Solar Power" and s.get("weather") == "쾌청":
 		_damage_step(trace, "선파워", 1.5)
 		attack = floori(attack * 1.5)
@@ -397,6 +409,9 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 		_damage_step(trace, "진화의휘석", 1.5)
 		defense = floori(defense * 1.5)
 	var power := int(mv["power"])
+	if mv.get("superEffectiveBoost", false) and multiplier > 1.0:
+		_damage_step(trace, "효과가 굉장할 때 위력", 4.0 / 3.0)
+		power = roundi(power * (5461.0 / 4096.0))
 	if att.get("ability") == "Strong Jaw" and not mv.get("maxMove", false) and (mv.get("bite", false) or move_name(mv) == "Crunch"):
 		_damage_step(trace, "옹골찬턱", 1.5)
 		power = floori(power * 1.5)
@@ -475,7 +490,7 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 	if not special and att.get("status") == "화상":
 		_damage_step(trace, "화상", 0.5)
 		result = floori(result * 0.5)
-	if att.get("item") == "Life Orb":
+	if att.get("item") == "Life Orb" and not att.get("itemUsed", false):
 		_damage_step(trace, "생명의구슬", 1.3)
 		result = floori(result * 1.3)
 	if defender.get("ability") == "Multiscale" and defender["hp"] == defender["max"] and att.get("ability") != "Mold Breaker":
@@ -914,6 +929,8 @@ static func _effective_move(s: Dictionary, mon: Dictionary, id: String) -> Dicti
 		mv["damageClass"] = "physical" if _stat(mon, "atk") > _stat(mon, "spa") else "special"
 	if int(mon["gmaxTurns"]) > 0 and id in mon["moves"]:
 		mv["maxMove"] = true
+		for key in ["attackStat", "defenseStat", "critRatio", "superEffectiveBoost"]:
+			mv.erase(key)
 		mv["accuracy"] = 100
 		if mv.get("power") == null:
 			mv["ko"] = "다이월"
@@ -1006,7 +1023,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 	if mon["status"] == "마비" and _rand(s) < 0.125:
 		ev.append({ "e": "status", "seat": seat, "what": "마비로 움직이지 못했다" })
 		return
-	if move_id in mon["moves"] and mon["item"] in ["Choice Scarf", "Choice Specs", "Choice Band"] and not mv.get("maxMove", false):
+	if move_id in mon["moves"] and mon["item"] in ["Choice Scarf", "Choice Specs", "Choice Band"] and not mon["itemUsed"] and not mv.get("maxMove", false):
 		mon["choiceMove"] = move_id
 	if int(mon.get("disableTurns", 0)) > 0 and mon.get("disabledMove") == move_id and not mv.get("maxMove", false):
 		ev.append({ "e": "status", "seat": seat, "what": "기술이 봉쇄되었다" })
@@ -1303,9 +1320,11 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 			"randomStatus":
 				_apply_status(foe, foe_seat, ["독", "마비", "잠듦"][int(_rand(s) * 3.0)], ev, s)
 			"knockOff":
-				if foe["mega"] == "":
+				if landed_on_foe and foe["mega"] == "" and foe["item"] != "" and not foe["itemUsed"]:
+					ev.append({"e": "status", "seat": foe_seat, "what": "%s 제거" % _source(foe, "items", foe["item"])})
 					foe["item"] = ""
 					foe["itemUsed"] = true
+					foe["choiceMove"] = ""
 			"confuse":
 				if foe["hp"] > 0 and foe["ability"] != "Own Tempo" and foe.get("confusion", 0) == 0 and (s["terrain"] != "미스트필드" or not _grounded(foe)):
 					foe["confusion"] = 2 + int(_rand(s) * 4)
@@ -1434,7 +1453,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 	if mon["item"] == "Throat Spray" and not mon["itemUsed"] and mon["spa"] < 6 and not mon["lastFailed"] and mv.get("sound", false):
 		mon["itemUsed"] = true
 		_stage(mon, seat, "spa", 1, ev, _source(mon, "items", "Throat Spray"))
-	if mon["item"] == "Life Orb" and dealt > 0:
+	if mon["item"] == "Life Orb" and not mon["itemUsed"] and dealt > 0:
 		_chip_damage(mon, seat, maxi(1, floori(float(mon["stats"]["hp"]) / 10.0)), ev, "item")
 	_check_sitrus(mon, seat, foe, ev)
 	_check_sitrus(foe, foe_seat, mon, ev)

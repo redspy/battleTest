@@ -213,6 +213,355 @@
       ]
     },
     {
+      "id": "imo",
+      "event": "CUSTOM",
+      "rank": 1,
+      "placement": "커스텀",
+      "name": "이모",
+      "tags": [
+        "싱글",
+        "전기 필드",
+        "특수 돌파"
+      ],
+      "summary": "미라이돈이 일렉트릭필드와 볼트체인지로 주도권을 만들고 자마젠타가 물리 공격을 받아낸 뒤 메가마폭시가 마무리하는 커스텀 싱글 팀입니다. 기본 선출은 미라이돈 → 자마젠타 → 메가마폭시입니다. 전기 무효와 땅 타입이 많으면 펄기아를, 페어리나 물 타입이 까다로우면 이상해꽃을, 특수방어가 높은 상대가 많으면 뮤츠를 고려하세요.",
+      "roles": {
+        "mewtwo": "명상으로 특수 화력을 높이고 사이코브레이크로 상대 방어를 공략합니다. 생명의구슬이 화력을 높이는 대신 체력을 소모합니다.",
+        "palkia": "공간절단과 하이드로펌프로 전기 무효 상대를 압박합니다. 초점렌즈는 공간절단의 급소 확률을 더 높입니다.",
+        "zamazenta": "처음 등장할 때 불굴의방패로 방어가 올라갑니다. 철벽으로 방어를 더 높이면 바디프레스도 강해집니다.",
+        "venusaur": "기가드레인과 광합성으로 체력을 유지하면서 오물폭탄으로 페어리, 대지의힘으로 강철을 견제합니다.",
+        "miraidon": "하드론엔진과 구애안경의 화력으로 압박하고 볼트체인지로 후속을 냅니다. 땅 타입이 남아 있으면 드래곤 기술도 고려하세요.",
+        "delphox": "메가진화 후 부유로 땅 기술을 피하고 나쁜음모로 특수공격을 높입니다. 사이코쇼크로 특수방어가 높은 상대도 겨냥합니다."
+      },
+      "members": [
+        {
+          "species": "mewtwo",
+          "form": "base",
+          "ability": "Pressure",
+          "item": "Life Orb",
+          "moves": [
+            "Psystrike",
+            "Ice Beam",
+            "Aura Sphere",
+            "Calm Mind"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "palkia",
+          "form": "base",
+          "ability": "Pressure",
+          "item": "Scope Lens",
+          "moves": [
+            "Spacial Rend",
+            "Hydro Pump",
+            "Thunderbolt",
+            "Fire Blast"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "zamazenta",
+          "form": "base",
+          "ability": "Dauntless Shield",
+          "item": "Leftovers",
+          "moves": [
+            "Iron Defense",
+            "Body Press",
+            "Crunch",
+            "Substitute"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 0,
+              "def": 16,
+              "spa": 0,
+              "spd": 0,
+              "spe": 18
+            },
+            "boost": "spe",
+            "reduce": "spa",
+            "nature": "jolly"
+          }
+        },
+        {
+          "species": "venusaur",
+          "form": "base",
+          "ability": "Overgrow",
+          "item": "Miracle Seed",
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Earth Power",
+            "Synthesis"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 0,
+              "def": 24,
+              "spa": 8,
+              "spd": 2,
+              "spe": 0
+            },
+            "boost": "def",
+            "reduce": "atk",
+            "nature": "bold"
+          }
+        },
+        {
+          "species": "miraidon",
+          "form": "base",
+          "ability": "Hadron Engine",
+          "item": "Choice Specs",
+          "moves": [
+            "Electro Drift",
+            "Draco Meteor",
+            "Volt Switch",
+            "Overheat"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "delphox",
+          "form": "mega",
+          "ability": "Blaze",
+          "item": "Delphoxite",
+          "moves": [
+            "Nasty Plot",
+            "Flamethrower",
+            "Psyshock",
+            "Grass Knot"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        }
+      ],
+      "source": "https://www.smogon.com/articles/ubers-miraidon-resuspect"
+    },
+    {
+      "id": "daeul-3",
+      "event": "CUSTOM",
+      "rank": 1,
+      "placement": "커스텀",
+      "name": "다을3",
+      "tags": [
+        "싱글",
+        "장막",
+        "압정",
+        "후반 정리"
+      ],
+      "summary": "라이츄의 장막이나 눈여아의 압정으로 초반을 열고, 핫삼이나 리자몽으로 상대를 깎은 뒤 수컷 대쓰여너의 성묘로 마무리하는 팀입니다. 기본 3인 선출은 라이츄 → 핫삼 → 대쓰여너입니다. 교체가 잦은 상대에게는 눈여아를 선봉으로, 풀·강철 상대에게는 리자몽을, 장기전에는 블래키를 고려하세요. 노말 타입이 남아 있으면 성묘 대신 웨이브태클이나 퀵턴을 고려하세요.",
+      "roles": {
+        "charizard": "통굽부츠로 스텔스록 피해를 피하며 화염방사와 에어슬래시로 약점을 공략합니다.",
+        "raichu": "피뢰침으로 리자몽을 노리는 전기 기술에 대응합니다. 빛의점토로 장막을 8턴 유지하며 볼트체인지로 후속을 냅니다.",
+        "umbreon": "정신력으로 풀죽음을 피하고, 속임수로 상대의 공격 수치를 이용합니다. 달의 빛과 방어로 체력을 관리합니다.",
+        "scizor": "라이츄가 펼친 장막 뒤에서 칼춤을 쓰거나, 유턴으로 대쓰여너가 들어올 기회를 만듭니다. 테크니션 불릿펀치로 빠른 상대와 페어리를 압박합니다.",
+        "froslass": "기합의띠로 한 번 버티며 압정을 깔고, 도발·얼다바람·길동무로 선봉 교환을 유리하게 만듭니다.",
+        "basculegion": "명랑 성격에 공격·스피드를 최대로 투자한 수컷 대쓰여너입니다. 적응력과 구애스카프로 후반을 정리합니다. 성묘는 기절한 아군이 많아질수록 강해지고, 웨이브태클은 노말 타입을 압박하며 퀵턴은 교체에도 쓸 수 있습니다."
+      },
+      "members": [
+        {
+          "species": "charizard",
+          "form": "base",
+          "ability": "Blaze",
+          "item": "Heavy-Duty Boots",
+          "moves": [
+            "Flamethrower",
+            "Air Slash",
+            "Focus Blast",
+            "Will-O-Wisp"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "raichu",
+          "form": "base",
+          "ability": "Lightning Rod",
+          "item": "Light Clay",
+          "moves": [
+            "Reflect",
+            "Light Screen",
+            "Encore",
+            "Volt Switch"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 0,
+              "def": 0,
+              "spa": 0,
+              "spd": 2,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "umbreon",
+          "form": "base",
+          "ability": "Inner Focus",
+          "item": "Leftovers",
+          "moves": [
+            "Foul Play",
+            "Moonlight",
+            "Protect",
+            "Taunt"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 0,
+              "def": 32,
+              "spa": 0,
+              "spd": 2,
+              "spe": 0
+            },
+            "boost": "def",
+            "reduce": "atk",
+            "nature": "bold"
+          }
+        },
+        {
+          "species": "scizor",
+          "form": "base",
+          "ability": "Technician",
+          "item": "Life Orb",
+          "moves": [
+            "Bullet Punch",
+            "Swords Dance",
+            "U-turn",
+            "Knock Off"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 2,
+              "spe": 0
+            },
+            "boost": "atk",
+            "reduce": "spa",
+            "nature": "adamant"
+          }
+        },
+        {
+          "species": "froslass",
+          "form": "base",
+          "ability": "Cursed Body",
+          "item": "Focus Sash",
+          "moves": [
+            "Spikes",
+            "Taunt",
+            "Icy Wind",
+            "Destiny Bond"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "basculegion",
+          "form": "base",
+          "ability": "Adaptability",
+          "item": "Choice Scarf",
+          "moves": [
+            "Last Respects",
+            "Wave Crash",
+            "Aqua Jet",
+            "Flip Turn"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "spa",
+            "nature": "jolly"
+          }
+        }
+      ],
+      "source": "https://www.smogon.com/dex/sm/pokemon/froslass/"
+    },
+    {
       "id": "daeul-2",
       "event": "CUSTOM",
       "rank": 1,

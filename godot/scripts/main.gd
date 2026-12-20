@@ -741,6 +741,118 @@ func _face_forms_test() -> bool:
 			return false
 	return true
 
+func _imo_daeul_three_test() -> bool:
+	var imo: Array = Data.team(Net.SET_ID, "imo").get("members", [])
+	var daeul: Array = Data.team(Net.SET_ID, "daeul-3").get("members", [])
+	if imo.size() != 6 or daeul.size() != 6:
+		return false
+	for roster in [imo, daeul]:
+		for member: Dictionary in roster:
+			if member["moves"].size() != 4 or member["training"]["points"].values().reduce(func(total, n): return total + n, 0) != 66:
+				return false
+			for id in member["moves"]:
+				if BEngine.max_pp(Net.SET_ID, id) <= 0:
+					return false
+	var ev := []
+	var state := BEngine.create([imo[4], imo[2], imo[5]], [daeul[0], daeul[2]], 7)
+	var miraidon := BEngine.active(state, 0)
+	var charizard := BEngine.active(state, 1)
+	var electro := BEngine.move(Net.SET_ID, "Electro Drift")
+	var trace := []
+	var specs_damage := BEngine.damage(miraidon, charizard, electro, 100, state, false, trace)
+	if state["terrain"] != "일렉트릭필드" or not trace.has("하드론엔진 ×1.33") or not trace.has("효과가 굉장할 때 위력 ×1.33"):
+		return false
+	miraidon["item"] = ""
+	if specs_damage <= BEngine.damage(miraidon, charizard, electro, 100, state):
+		return false
+	miraidon["item"] = "Choice Specs"
+	BEngine._use(state, 0, "Draco Meteor", ev)
+	if miraidon["choiceMove"] != "Draco Meteor" or BEngine.legal(state, 0).any(func(a): return a["k"] == "move" and a["id"] == "Electro Drift" and a["ok"]):
+		return false
+	BEngine._swap(state, 0, 1, ev)
+	var zama := BEngine.active(state, 0)
+	if zama["def"] != 1 or miraidon["choiceMove"] != "":
+		return false
+	var umbreon := state["sides"][1]["mons"][1] as Dictionary
+	var press := BEngine.move(Net.SET_ID, "Body Press")
+	var base_press := BEngine.damage(zama, umbreon, press, 100, state)
+	BEngine._use(state, 0, "Iron Defense", ev)
+	if BEngine.damage(zama, umbreon, press, 100, state) <= base_press:
+		return false
+	zama["hp"] -= 25
+	var missing := int(zama["hp"])
+	BEngine._residual(state, 0, ev, "items")
+	if zama["hp"] != missing + int(zama["max"]) / 16:
+		return false
+	BEngine._swap(state, 0, 2, ev)
+	BEngine._transform(state, 0, "mega", ev)
+	var delphox := BEngine.active(state, 0)
+	if delphox["form"] != "mega" or delphox["ability"] != "Levitate" or float(BEngine.effectiveness("땅", delphox)[0]) != 0.0:
+		return false
+	BEngine._swap(state, 0, 1, ev)
+	if zama["def"] != 0:
+		return false
+	state = BEngine.create([daeul[1], daeul[0], daeul[4], daeul[5]], [imo[0], imo[1], imo[3]], 7)
+	BEngine._use(state, 0, "Reflect", ev)
+	BEngine._use(state, 0, "Light Screen", ev)
+	var side: Dictionary = state["sides"][0]
+	if side.get("reflect") != 8 or side.get("lightScreen") != 8:
+		return false
+	side["stealthRock"] = true
+	BEngine._swap(state, 0, 1, ev)
+	charizard = BEngine.active(state, 0)
+	if charizard["hp"] != charizard["max"]:
+		return false
+	side.erase("stealthRock")
+	BEngine._swap(state, 0, 2, ev)
+	var froslass := BEngine.active(state, 0)
+	var mewtwo := BEngine.active(state, 1)
+	mewtwo["spa"] = 6
+	mewtwo["hp"] -= 20
+	var before := int(mewtwo["hp"])
+	BEngine._use(state, 1, "Psystrike", ev)
+	if froslass["hp"] != 1 or not froslass["itemUsed"] or mewtwo["hp"] != before - int(mewtwo["max"]) / 10:
+		return false
+	BEngine._swap(state, 0, 3, ev)
+	var basculegion := BEngine.active(state, 0)
+	if basculegion["id"] != "basculegion" or basculegion["ability"] != "Adaptability" or basculegion["item"] != "Choice Scarf":
+		return false
+	side["faints"] = 2
+	if BEngine.preview_move(state, basculegion, "Last Respects", "")["power"] != 150:
+		return false
+	var scarf_speed := BEngine._speed(state, 0)
+	basculegion["item"] = ""
+	if scarf_speed <= BEngine._speed(state, 0):
+		return false
+	state = BEngine.create([imo[1]], [imo[3]], 7)
+	var palkia := BEngine.active(state, 0)
+	var venusaur := BEngine.active(state, 1)
+	var rend := BEngine.move(Net.SET_ID, "Spacial Rend")
+	var crits_with_lens := 0
+	var crits_without_lens := 0
+	for i in range(64):
+		crits_with_lens += int(BEngine._critical(state, palkia, venusaur, rend))
+	palkia["item"] = ""
+	state["rng"] = 7
+	for i in range(64):
+		crits_without_lens += int(BEngine._critical(state, palkia, venusaur, rend))
+	var psystrike := BEngine.move(Net.SET_ID, "Psystrike")
+	var test_mewtwo := BEngine.active(BEngine.create([imo[0]], [imo[3]], 7), 0)
+	var damage_before := BEngine.damage(test_mewtwo, venusaur, psystrike, 100)
+	venusaur["def"] = 2
+	if damage_before <= BEngine.damage(test_mewtwo, venusaur, psystrike, 100):
+		return false
+	var knock_state := BEngine.create([daeul[3]], [imo[4]], 7)
+	var target := BEngine.active(knock_state, 1)
+	target["choiceMove"] = "Volt Switch"
+	BEngine._use(knock_state, 0, "Knock Off", ev)
+	if target["item"] != "" or target["choiceMove"] != "":
+		return false
+	var drain := BEngine.move(Net.SET_ID, "Giga Drain")
+	var seed_damage := BEngine.damage(venusaur, palkia, drain, 100, state)
+	venusaur["item"] = ""
+	return crits_with_lens > crits_without_lens and seed_damage > BEngine.damage(venusaur, palkia, drain, 100, state)
+
 func _selftest() -> void:
 	var fails := 0
 	if not _trick_room_duration_test():
@@ -761,6 +873,9 @@ func _selftest() -> void:
 		fails += 1
 	if not _pivot_test() or not _pivot_variants_test():
 		print("[selftest] 유턴 및 같은 턴 교체 판정 오류")
+		fails += 1
+	if not _imo_daeul_three_test():
+		print("[selftest] 이모·다을3 팀 또는 장착 도구 오류")
 		fails += 1
 	if not _daeul_two_test():
 		print("[selftest] 다을 2 팀 또는 후반 운영 오류")
