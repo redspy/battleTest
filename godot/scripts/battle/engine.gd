@@ -24,6 +24,8 @@ static func create(picks0: Array, picks1: Array, rng_seed: int, set_id: String =
 			var listed := str(member.get("form", "base"))
 			var mega := listed if listed.begins_with("mega") else ""
 			var form := str(member.get("preMegaForm", "eternal" if id == "floette" else "base")) if mega != "" else ("base" if listed == "gmax" else listed)
+			if id == "zacian":
+				form = "crowned" if member.get("item") == "Rusted Sword" else "base"
 			var detail := Data.form(set_id, id, form)
 			var gmax := Data.form(set_id, id, "gmax")
 			var training: Dictionary = member.get("training", {})
@@ -181,6 +183,10 @@ static func _enter(s: Dictionary, seat: int, ev: Array, switching := true) -> vo
 		"Grassy Surge": _set_terrain(s, mon, "그래스필드", ev, _source(mon, "abilities", mon["ability"]))
 		"Psychic Surge": _set_terrain(s, mon, "사이코필드", ev, _source(mon, "abilities", mon["ability"]))
 		"Electric Surge", "Hadron Engine": _set_terrain(s, mon, "일렉트릭필드", ev, _source(mon, "abilities", mon["ability"]))
+		"Intrepid Sword":
+			if not mon.get("intrepidUsed", false):
+				mon["intrepidUsed"] = true
+				_stage(mon, seat, "atk", 1, ev, _source(mon, "abilities", "Intrepid Sword"))
 		"Dauntless Shield":
 			if not mon.get("dauntlessUsed", false):
 				mon["dauntlessUsed"] = true
@@ -502,6 +508,9 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 			result = floori(result * stab)
 	_damage_step(trace, "타입 상성", multiplier)
 	result = floori(result * multiplier)
+	if move_name(mv) == "Behemoth Blade" and defender.get("gmaxTurns", 0) > 0:
+		_damage_step(trace, "거수참 · 다이맥스 상대", 2.0)
+		result *= 2
 	if not special and att.get("status") == "화상":
 		_damage_step(trace, "화상", 0.5)
 		result = floori(result * 0.5)
@@ -1186,7 +1195,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 		if move_id == "Heavy Slam" and not mv.get("maxMove", false):
 			var ratio := float(Data.form(mon["set"], mon["id"], mon["form"]).get("weightKg", 0)) / maxf(0.1, weight)
 			mv["power"] = 120 if ratio >= 5 else (100 if ratio >= 4 else (80 if ratio >= 3 else (60 if ratio >= 2 else 40)))
-		if move_id == "Knock Off" and foe["item"] != "" and not foe["itemUsed"] and foe["mega"] == "" and _memory_type(foe) == "":
+		if move_id == "Knock Off" and foe["item"] != "" and not foe["itemUsed"] and foe["mega"] == "" and _memory_type(foe) == "" and not (foe["id"] == "zacian" and foe["item"] == "Rusted Sword"):
 			mv["power"] = floori(int(mv["power"]) * 1.5)
 		var hits := _hit_count(s, mon, mv)
 		for hit_index in hits:
@@ -1356,7 +1365,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 			"randomStatus":
 				_apply_status(foe, foe_seat, ["독", "마비", "잠듦"][int(_rand(s) * 3.0)], ev, s)
 			"knockOff":
-				if landed_on_foe and foe["mega"] == "" and foe["item"] != "" and not foe["itemUsed"] and _memory_type(foe) == "":
+				if landed_on_foe and foe["mega"] == "" and foe["item"] != "" and not foe["itemUsed"] and _memory_type(foe) == "" and not (foe["id"] == "zacian" and foe["item"] == "Rusted Sword"):
 					ev.append({"e": "status", "seat": foe_seat, "what": "%s 제거" % _source(foe, "items", foe["item"])})
 					foe["item"] = ""
 					foe["itemUsed"] = true

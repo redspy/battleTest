@@ -3498,6 +3498,21 @@
       "sound": false,
       "target": "normal",
       "damageClass": "physical"
+    },
+    "Behemoth Blade": {
+      "ko": "거수참",
+      "en": "Behemoth Blade",
+      "type": "강철",
+      "category": "attack",
+      "desc": "위력 100 · 다이맥스 상태인 상대에게 피해가 2배입니다.",
+      "power": 100,
+      "damageClass": "physical",
+      "accuracy": 100,
+      "target": "normal",
+      "priority": 0,
+      "contact": true,
+      "sound": false,
+      "pp": 8
     }
   },
   "items": {
@@ -3824,6 +3839,11 @@
       "en": "Fairy Memory",
       "memoryType": "페어리",
       "desc": "실버디와 멀티어택을 페어리 타입으로 바꿉니다."
+    },
+    "Rusted Sword": {
+      "ko": "녹슨검",
+      "en": "Rusted Sword",
+      "desc": "자시안이 지니면 검왕의 모습으로 배틀을 시작합니다."
     }
   },
   "abilities": {
@@ -4152,6 +4172,11 @@
       "ko": "심록",
       "en": "Overgrow",
       "desc": "HP가 최대의 ⅓ 이하일 때 풀 기술의 위력이 1.5배가 됩니다."
+    },
+    "Intrepid Sword": {
+      "ko": "불요의검",
+      "en": "Intrepid Sword",
+      "desc": "배틀에서 처음 등장할 때 공격을 1랭크 높입니다."
     }
   },
   "practiceSets": {

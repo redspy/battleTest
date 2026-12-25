@@ -3242,6 +3242,58 @@
           "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/6/61/latest/20240103102535/Drakloak_HOME.webm"
         }
       ]
+    },
+    {
+      "id": "zacian",
+      "no": 888,
+      "en": "Zacian",
+      "ko": "자시안",
+      "types": [
+        "페어리"
+      ],
+      "role": "고속 물리 마무리",
+      "roleText": "검왕은 불요의검과 강철·페어리 자속기로 정리합니다.",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0888_zacian_base",
+          "baseStats": {
+            "hp": 92,
+            "atk": 120,
+            "def": 115,
+            "spa": 80,
+            "spd": 115,
+            "spe": 138
+          },
+          "battleAbility": "Intrepid Sword",
+          "weightKg": 110,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Zacian_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/7/7c/latest/20240103111204/Zacian_HOME.webm"
+        },
+        {
+          "id": "crowned",
+          "label": "검왕",
+          "file": "0888_zacian_crowned",
+          "baseStats": {
+            "hp": 92,
+            "atk": 150,
+            "def": 115,
+            "spa": 80,
+            "spd": 115,
+            "spe": 148
+          },
+          "battleAbility": "Intrepid Sword",
+          "weightKg": 355,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Zacian_espada_suprema_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/0/05/latest/20240103103837/Zacian_espada_suprema_HOME.webm",
+          "types": [
+            "페어리",
+            "강철"
+          ],
+          "requiresItem": "Rusted Sword"
+        }
+      ]
     }
   ]
 }

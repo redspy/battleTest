@@ -985,6 +985,31 @@ func _audit_regression_test() -> bool:
 	state = BEngine.create([floette], [target], 7)
 	return BEngine.active(state, 0)["moves"] == ["Moonblast", "Calm Mind", "Protect", "Light of Ruin"] and BEngine.max_pp(Net.SET_ID, "Light Screen") == 20
 
+func _daeul_six_test() -> bool:
+	var roster: Array = Data.team(Net.SET_ID, "daeul-6").get("members", [])
+	if roster.size() != 6:
+		return false
+	var state := BEngine.create([roster[2], roster[4], roster[5]], [roster[3]], 7, Net.SET_ID, true)
+	var zacian := BEngine.active(state, 0)
+	var target := BEngine.active(state, 1)
+	if zacian["form"] != "crowned" or zacian["types"] != ["페어리", "강철"] or zacian["atk"] != 1 or BEngine._gimmicks(state, 0).has("gmax"):
+		return false
+	var blade := BEngine.move(Net.SET_ID, "Behemoth Blade")
+	var normal := BEngine.damage(zacian, target, blade, 100, state)
+	target["gmaxTurns"] = 3
+	if BEngine.damage(zacian, target, blade, 100, state) != normal * 2:
+		return false
+	var events := []
+	BEngine._swap(state, 0, 1, events)
+	BEngine._transform(state, 0, "mega", events)
+	if BEngine.active(state, 0)["ability"] != "Mega Launcher":
+		return false
+	BEngine._swap(state, 0, 2, events)
+	if BEngine._gimmicks(state, 0).has("mega"):
+		return false
+	BEngine._swap(state, 0, 0, events)
+	return zacian["atk"] == 0
+
 func _selftest() -> void:
 	var fails := 0
 	if not _trick_room_duration_test():
@@ -1005,6 +1030,9 @@ func _selftest() -> void:
 		fails += 1
 	if not _pivot_test() or not _pivot_variants_test():
 		print("[selftest] 유턴 및 같은 턴 교체 판정 오류")
+		fails += 1
+	if not _daeul_six_test():
+		print("[selftest] 다을6 또는 검왕 자시안 오류")
 		fails += 1
 	if not _audit_regression_test():
 		print("[selftest] 전투 감사 회귀 테스트 오류")

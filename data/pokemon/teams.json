@@ -1087,6 +1087,180 @@
       "source": "https://www.smogon.com/articles/sandstorm-rages"
     },
     {
+      "id": "daeul-6",
+      "event": "CUSTOM",
+      "rank": 1,
+      "placement": "커스텀",
+      "name": "다을6",
+      "tags": [
+        "싱글",
+        "스텔스록",
+        "고속 마무리"
+      ],
+      "summary": "마기라스가 스텔스록으로 상대 교체에 부담을 주고, 메가거북왕 또는 메가팬텀이 상대의 방어를 무너뜨리면 검왕 자시안이 마무리합니다. 기본 선출은 마기라스 → 메가거북왕 → 자시안입니다. 파이어로는 땅 기술을 받아내고 도깨비불과 유턴으로 교대를 돕습니다. 변화기를 막고 특정 상대를 잡고 싶을 때는 메가팬텀을 고르세요. 두 메가 후보 중 한 마리만 메가진화할 수 있으며, 모래바람이 남아 있으면 파이어로의 질풍날개가 꺼질 수 있습니다.",
+      "roles": {
+        "talonflame": "통굽부츠로 진입 피해를 피하고, HP가 가득 차면 질풍날개 브레이브버드로 선공합니다. 도깨비불과 유턴으로 물리 공격을 견제하고 교대합니다.",
+        "delphox": "구애스카프로 빠른 상대를 견제합니다. 특수방어가 높은 상대는 사이코쇼크로 방어를 공략합니다.",
+        "zacian": "녹슨검을 들고 검왕으로 시작합니다. 불요의검으로 첫 등장 때 공격이 오르며, 거수참과 치근거리기로 후반을 정리합니다.",
+        "tyranitar": "모래날림과 스텔스록으로 상대를 깎습니다. 모래바람에서 특수방어가 올라가고 먹다남은음식으로 HP를 회복합니다.",
+        "blastoise": "껍질깨기로 스피드와 화력을 올리고 메가런처 악의파동·파동탄으로 견제합니다. 하이드로펌프는 불꽃·땅 타입을 압박합니다.",
+        "gengar": "메가진화 후 그림자밟기로 교체를 막고, 도발로 회복이나 랭크업을 차단합니다. 섀도볼과 오물폭탄으로 압박하고 필요하면 길동무로 교환을 노립니다."
+      },
+      "members": [
+        {
+          "species": "talonflame",
+          "form": "base",
+          "ability": "Gale Wings",
+          "item": "Heavy-Duty Boots",
+          "moves": [
+            "Brave Bird",
+            "Flare Blitz",
+            "Will-O-Wisp",
+            "U-turn"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "jolly",
+            "boost": "spe",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "delphox",
+          "form": "base",
+          "ability": "Blaze",
+          "item": "Choice Scarf",
+          "moves": [
+            "Flamethrower",
+            "Psyshock",
+            "Grass Knot",
+            "Shadow Ball"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "timid",
+            "boost": "spe",
+            "reduce": "atk"
+          }
+        },
+        {
+          "species": "zacian",
+          "form": "crowned",
+          "ability": "Intrepid Sword",
+          "item": "Rusted Sword",
+          "moves": [
+            "Behemoth Blade",
+            "Play Rough",
+            "Close Combat",
+            "Swords Dance"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "jolly",
+            "boost": "spe",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "tyranitar",
+          "form": "base",
+          "ability": "Sand Stream",
+          "item": "Leftovers",
+          "moves": [
+            "Stealth Rock",
+            "Rock Slide",
+            "Crunch",
+            "Earthquake"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 2,
+              "def": 0,
+              "spa": 0,
+              "spd": 32,
+              "spe": 0
+            },
+            "nature": "careful",
+            "boost": "spd",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "blastoise",
+          "form": "mega",
+          "ability": "Torrent",
+          "item": "Blastoisinite",
+          "moves": [
+            "Shell Smash",
+            "Hydro Pump",
+            "Dark Pulse",
+            "Aura Sphere"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "modest",
+            "boost": "spa",
+            "reduce": "atk"
+          }
+        },
+        {
+          "species": "gengar",
+          "form": "mega",
+          "ability": "Cursed Body",
+          "item": "Gengarite",
+          "moves": [
+            "Shadow Ball",
+            "Sludge Bomb",
+            "Taunt",
+            "Destiny Bond"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "timid",
+            "boost": "spe",
+            "reduce": "atk"
+          }
+        }
+      ],
+      "source": "https://www.smogon.com/dex/sv/pokemon/zacian-crowned/battle-stadium-singles/"
+    },
+    {
       "id": "daeul-2",
       "event": "CUSTOM",
       "rank": 1,
