@@ -7,12 +7,12 @@
       "en": "Acid Armor",
       "type": "독",
       "category": "support",
-      "desc": "자신의 방어 상승.",
+      "desc": "자신의 방어를 2랭크 높입니다.",
       "effects": [
         {
           "kind": "buff",
           "stat": "def",
-          "stages": 1
+          "stages": 2
         }
       ],
       "damageClass": "status",
@@ -44,7 +44,7 @@
       "en": "Air Slash",
       "type": "비행",
       "category": "attack",
-      "desc": "위력 75.",
+      "desc": "위력 75 · 30% 확률로 풀죽게 합니다.",
       "power": 75,
       "damageClass": "special",
       "accuracy": 95,
@@ -52,7 +52,13 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 16
+      "pp": 16,
+      "effects": [
+        {
+          "kind": "flinch",
+          "chance": 30
+        }
+      ]
     },
     "Aqua Jet": {
       "ko": "아쿠아제트",
@@ -74,7 +80,7 @@
       "en": "Brave Bird",
       "type": "비행",
       "category": "attack",
-      "desc": "위력 120 · 준 피해의 25%만큼 반동.",
+      "desc": "위력 120 · 준 피해의 ⅓만큼 반동을 받습니다.",
       "power": 120,
       "effects": [
         {
@@ -94,7 +100,7 @@
       "ko": "깨뜨리다",
       "en": "Brick Break",
       "type": "격투",
-      "pp": 15,
+      "pp": 16,
       "category": "attack",
       "damageClass": "physical",
       "target": "normal",
@@ -109,7 +115,7 @@
       "en": "Bug Buzz",
       "type": "벌레",
       "category": "attack",
-      "desc": "위력 90.",
+      "desc": "위력 90 · 10% 확률로 특수방어를 1랭크 낮춥니다.",
       "power": 90,
       "damageClass": "special",
       "accuracy": 100,
@@ -117,7 +123,15 @@
       "priority": 0,
       "contact": false,
       "sound": true,
-      "pp": 12
+      "pp": 12,
+      "effects": [
+        {
+          "kind": "debuff",
+          "stat": "spd",
+          "stages": 1,
+          "chance": 10
+        }
+      ]
     },
     "Calm Mind": {
       "ko": "명상",
@@ -242,7 +256,7 @@
       "en": "Crunch",
       "type": "악",
       "category": "attack",
-      "desc": "위력 80.",
+      "desc": "위력 80 · 20% 확률로 방어를 1랭크 낮춥니다.",
       "power": 80,
       "damageClass": "physical",
       "accuracy": 100,
@@ -250,7 +264,15 @@
       "priority": 0,
       "contact": true,
       "sound": false,
-      "pp": 16
+      "pp": 16,
+      "effects": [
+        {
+          "kind": "debuff",
+          "stat": "def",
+          "stages": 1,
+          "chance": 20
+        }
+      ]
     },
     "Darkest Lariat": {
       "ko": "DD래리어트",
@@ -675,7 +697,7 @@
       "en": "Ice Beam",
       "type": "얼음",
       "category": "attack",
-      "desc": "위력 90.",
+      "desc": "위력 90 · 10% 확률로 얼립니다.",
       "power": 90,
       "damageClass": "special",
       "accuracy": 100,
@@ -683,7 +705,14 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 12
+      "pp": 12,
+      "effects": [
+        {
+          "kind": "status",
+          "status": "얼음",
+          "chance": 10
+        }
+      ]
     },
     "Ice Shard": {
       "ko": "얼음뭉치",
@@ -705,7 +734,7 @@
       "en": "Icicle Crash",
       "type": "얼음",
       "category": "attack",
-      "desc": "위력 85.",
+      "desc": "위력 85 · 30% 확률로 풀죽게 합니다.",
       "power": 85,
       "damageClass": "physical",
       "accuracy": 90,
@@ -713,7 +742,13 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 12
+      "pp": 12,
+      "effects": [
+        {
+          "kind": "flinch",
+          "chance": 30
+        }
+      ]
     },
     "Icy Wind": {
       "ko": "얼어붙은바람",
@@ -929,7 +964,7 @@
       "en": "Muddy Water",
       "type": "물",
       "category": "attack",
-      "desc": "위력 90.",
+      "desc": "위력 90 · 30% 확률로 명중률을 1랭크 낮춥니다.",
       "power": 90,
       "damageClass": "special",
       "accuracy": 85,
@@ -937,7 +972,15 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 12
+      "pp": 12,
+      "effects": [
+        {
+          "kind": "debuff",
+          "stat": "accuracy",
+          "stages": 1,
+          "chance": 30
+        }
+      ]
     },
     "Nasty Plot": {
       "ko": "나쁜음모",
@@ -965,12 +1008,12 @@
       "en": "Nuzzle",
       "type": "전기",
       "category": "attack",
-      "desc": "위력 20 · 둔화.",
+      "desc": "위력 20 · 명중하면 마비시킵니다.",
       "power": 20,
       "effects": [
         {
-          "kind": "slow",
-          "turns": 2
+          "kind": "status",
+          "status": "마비"
         }
       ],
       "damageClass": "physical",
@@ -1001,7 +1044,7 @@
       "en": "Play Rough",
       "type": "페어리",
       "category": "attack",
-      "desc": "위력 90.",
+      "desc": "위력 90 · 10% 확률로 공격을 1랭크 낮춥니다.",
       "power": 90,
       "damageClass": "physical",
       "accuracy": 90,
@@ -1009,7 +1052,15 @@
       "priority": 0,
       "contact": true,
       "sound": false,
-      "pp": 12
+      "pp": 12,
+      "effects": [
+        {
+          "kind": "debuff",
+          "stat": "atk",
+          "stages": 1,
+          "chance": 10
+        }
+      ]
     },
     "Power Gem": {
       "ko": "파워젬",
@@ -1104,11 +1155,12 @@
       "en": "Recover",
       "type": "노말",
       "category": "support",
-      "desc": "최대 체력 30% 회복.",
+      "desc": "최대 HP의 절반을 회복합니다.",
       "effects": [
         {
           "kind": "heal",
-          "pct": 30
+          "pct": 50,
+          "roundHalfUp": true
         }
       ],
       "damageClass": "status",
@@ -1127,7 +1179,7 @@
       "desc": "위력 75.",
       "power": 75,
       "damageClass": "physical",
-      "accuracy": 90,
+      "accuracy": 95,
       "target": "allAdjacentFoes",
       "priority": 0,
       "contact": false,
@@ -1167,7 +1219,7 @@
       "en": "Scald",
       "type": "물",
       "category": "attack",
-      "desc": "위력 80.",
+      "desc": "위력 80 · 30% 확률로 화상을 입힙니다.",
       "power": 80,
       "damageClass": "special",
       "accuracy": 100,
@@ -1175,14 +1227,21 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 16
+      "pp": 16,
+      "effects": [
+        {
+          "kind": "status",
+          "status": "화상",
+          "chance": 30
+        }
+      ]
     },
     "Shadow Ball": {
       "ko": "섀도볼",
       "en": "Shadow Ball",
       "type": "고스트",
       "category": "attack",
-      "desc": "위력 80.",
+      "desc": "위력 80 · 20% 확률로 특수방어를 1랭크 낮춥니다.",
       "power": 80,
       "damageClass": "special",
       "accuracy": 100,
@@ -1190,7 +1249,15 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 16
+      "pp": 16,
+      "effects": [
+        {
+          "kind": "debuff",
+          "stat": "spd",
+          "stages": 1,
+          "chance": 20
+        }
+      ]
     },
     "Shadow Sneak": {
       "ko": "야습",
@@ -1212,11 +1279,12 @@
       "en": "Slack Off",
       "type": "노말",
       "category": "support",
-      "desc": "최대 체력 30% 회복.",
+      "desc": "최대 HP의 절반을 회복합니다.",
       "effects": [
         {
           "kind": "heal",
-          "pct": 30
+          "pct": 50,
+          "roundHalfUp": true
         }
       ],
       "damageClass": "status",
@@ -1421,7 +1489,7 @@
       "en": "Twin Beam",
       "type": "에스퍼",
       "category": "attack",
-      "desc": "위력 40.",
+      "desc": "한 번 명중하면 위력 40으로 두 번 공격합니다.",
       "power": 40,
       "damageClass": "special",
       "accuracy": 100,
@@ -1429,7 +1497,8 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 12
+      "pp": 12,
+      "hits": 2
     },
     "Venoshock": {
       "ko": "베놈쇼크",
@@ -2594,7 +2663,7 @@
       "priority": 0,
       "contact": true,
       "sound": false,
-      "pp": 15
+      "pp": 16
     },
     "Spikes": {
       "ko": "압정뿌리기",
@@ -2672,7 +2741,7 @@
       "ko": "빛의장막",
       "en": "Light Screen",
       "type": "에스퍼",
-      "pp": 30,
+      "pp": 20,
       "category": "support",
       "damageClass": "status",
       "target": "self",
@@ -2708,7 +2777,7 @@
       "ko": "대타출동",
       "en": "Substitute",
       "type": "노말",
-      "pp": 10,
+      "pp": 12,
       "category": "support",
       "damageClass": "status",
       "target": "self",
@@ -2726,7 +2795,7 @@
       "ko": "안개제거",
       "en": "Defog",
       "type": "비행",
-      "pp": 15,
+      "pp": 16,
       "category": "support",
       "damageClass": "status",
       "target": "normal",
@@ -2743,7 +2812,7 @@
       "ko": "고속스핀",
       "en": "Rapid Spin",
       "type": "노말",
-      "pp": 40,
+      "pp": 20,
       "category": "attack",
       "damageClass": "physical",
       "target": "normal",
@@ -2762,7 +2831,7 @@
       "ko": "미스트필드",
       "en": "Misty Terrain",
       "type": "페어리",
-      "pp": 10,
+      "pp": 12,
       "category": "support",
       "damageClass": "status",
       "target": "self",
@@ -2780,7 +2849,7 @@
       "ko": "기충전",
       "en": "Focus Energy",
       "type": "노말",
-      "pp": 30,
+      "pp": 20,
       "category": "support",
       "damageClass": "status",
       "target": "self",
@@ -2798,7 +2867,7 @@
       "ko": "모래뿌리기",
       "en": "Sand Attack",
       "type": "땅",
-      "pp": 15,
+      "pp": 16,
       "category": "support",
       "damageClass": "status",
       "target": "normal",
@@ -2817,7 +2886,7 @@
       "ko": "그림자분신",
       "en": "Double Team",
       "type": "노말",
-      "pp": 15,
+      "pp": 16,
       "category": "support",
       "damageClass": "status",
       "target": "self",
@@ -2837,7 +2906,7 @@
       "ko": "설경",
       "en": "Snowscape",
       "type": "얼음",
-      "pp": 10,
+      "pp": 8,
       "category": "support",
       "damageClass": "status",
       "target": "self",
@@ -2856,7 +2925,7 @@
       "ko": "씨기관총",
       "en": "Bullet Seed",
       "type": "풀",
-      "pp": 30,
+      "pp": 20,
       "category": "attack",
       "damageClass": "physical",
       "target": "normal",
@@ -2874,7 +2943,7 @@
       "ko": "록블라스트",
       "en": "Rock Blast",
       "type": "바위",
-      "pp": 10,
+      "pp": 12,
       "category": "attack",
       "damageClass": "physical",
       "target": "normal",
@@ -2892,7 +2961,7 @@
       "ko": "고드름침",
       "en": "Icicle Spear",
       "type": "얼음",
-      "pp": 30,
+      "pp": 20,
       "category": "attack",
       "damageClass": "physical",
       "target": "normal",
@@ -2910,7 +2979,7 @@
       "ko": "테라버스트",
       "en": "Tera Blast",
       "type": "노말",
-      "pp": 10,
+      "pp": 12,
       "category": "attack",
       "damageClass": "special",
       "target": "normal",
@@ -2927,7 +2996,7 @@
       "category": "attack",
       "damageClass": "special",
       "power": 120,
-      "pp": 5,
+      "pp": 8,
       "accuracy": 70,
       "target": "normal",
       "priority": 0,
@@ -2949,7 +3018,7 @@
       "category": "attack",
       "damageClass": "physical",
       "power": 90,
-      "pp": 15,
+      "pp": 16,
       "accuracy": 100,
       "target": "normal",
       "priority": 0,
@@ -2982,7 +3051,7 @@
       "category": "attack",
       "damageClass": "physical",
       "power": 90,
-      "pp": 15,
+      "pp": 16,
       "accuracy": 100,
       "target": "normal",
       "priority": 0,
@@ -2998,7 +3067,7 @@
       "category": "attack",
       "damageClass": "physical",
       "power": 80,
-      "pp": 15,
+      "pp": 16,
       "accuracy": 100,
       "target": "normal",
       "priority": 0,
@@ -3018,7 +3087,7 @@
       "category": "attack",
       "damageClass": "physical",
       "power": 65,
-      "pp": 15,
+      "pp": 16,
       "accuracy": 95,
       "target": "normal",
       "priority": 0,
@@ -3042,7 +3111,7 @@
       "type": "페어리",
       "category": "support",
       "damageClass": "status",
-      "pp": 10,
+      "pp": 12,
       "accuracy": 100,
       "alwaysHit": true,
       "target": "self",
@@ -3094,7 +3163,7 @@
       "type": "격투",
       "category": "attack",
       "damageClass": "physical",
-      "pp": 5,
+      "pp": 8,
       "accuracy": 100,
       "target": "normal",
       "priority": 0,
@@ -3134,7 +3203,7 @@
       "type": "물",
       "category": "attack",
       "damageClass": "special",
-      "pp": 15,
+      "pp": 16,
       "accuracy": 100,
       "target": "normal",
       "priority": 0,
@@ -3166,7 +3235,7 @@
       "type": "불꽃",
       "category": "attack",
       "damageClass": "special",
-      "pp": 15,
+      "pp": 16,
       "accuracy": 100,
       "target": "normal",
       "priority": 0,
@@ -3190,7 +3259,7 @@
       "power": 85,
       "accuracy": 100,
       "priority": 0,
-      "pp": 10,
+      "pp": 12,
       "desc": "상대보다 먼저 공격하거나 교체로 나오는 상대를 공격하면 위력이 두 배가 됩니다.",
       "contact": true,
       "bite": true,
@@ -3206,7 +3275,7 @@
       "power": 85,
       "accuracy": 100,
       "priority": 0,
-      "pp": 10,
+      "pp": 12,
       "desc": "상대보다 먼저 공격하거나 교체로 나오는 상대를 공격하면 위력이 두 배가 됩니다.",
       "contact": true,
       "doublesBeforeTarget": true
@@ -3222,15 +3291,8 @@
       "accuracy": 100,
       "priority": 0,
       "pp": 20,
-      "desc": "물 타입에 효과가 굉장하며 얼릴 수 있습니다.",
-      "freezeDry": true,
-      "effects": [
-        {
-          "kind": "status",
-          "status": "얼음",
-          "chance": 10
-        }
-      ]
+      "desc": "물 타입에 효과가 굉장합니다.",
+      "freezeDry": true
     },
     "Fire Fang": {
       "ko": "불꽃엄니",
@@ -3242,7 +3304,7 @@
       "power": 65,
       "accuracy": 95,
       "priority": 0,
-      "pp": 15,
+      "pp": 16,
       "desc": "상대를 화상에 걸리게 하거나 풀죽게 할 수 있습니다.",
       "contact": true,
       "bite": true,
@@ -3268,7 +3330,7 @@
       "power": 85,
       "accuracy": 100,
       "priority": 0,
-      "pp": 10,
+      "pp": 12,
       "desc": "상대 진영의 장막을 걷어냅니다.",
       "contact": true,
       "bite": true
@@ -3283,7 +3345,7 @@
       "alwaysHit": true,
       "accuracy": 100,
       "priority": 0,
-      "pp": 10,
+      "pp": 12,
       "desc": "고스트 타입 사용자는 HP를 절반 잃고, 상대에게 매 턴 피해를 주는 저주를 겁니다.",
       "effects": [
         {
@@ -3301,7 +3363,7 @@
       "power": 100,
       "accuracy": 75,
       "priority": 0,
-      "pp": 10,
+      "pp": 12,
       "desc": "상대를 풀죽게 할 수 있습니다.",
       "contact": true,
       "effects": [
@@ -3324,7 +3386,7 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 10,
+      "pp": 12,
       "defenseStat": "def"
     },
     "Spacial Rend": {
@@ -3340,7 +3402,7 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 5,
+      "pp": 8,
       "critRatio": 1,
       "slicing": true
     },
@@ -3357,7 +3419,7 @@
       "priority": 0,
       "contact": true,
       "sound": false,
-      "pp": 10,
+      "pp": 12,
       "attackStat": "def"
     },
     "Electro Drift": {
@@ -3371,9 +3433,9 @@
       "accuracy": 100,
       "target": "normal",
       "priority": 0,
-      "contact": false,
+      "contact": true,
       "sound": false,
-      "pp": 5,
+      "pp": 8,
       "superEffectiveBoost": true
     },
     "Psyshock": {
@@ -3389,8 +3451,53 @@
       "priority": 0,
       "contact": false,
       "sound": false,
-      "pp": 10,
+      "pp": 12,
       "defenseStat": "def"
+    },
+    "Multi-Attack": {
+      "en": "Multi-Attack",
+      "ko": "멀티어택",
+      "type": "노말",
+      "category": "attack",
+      "desc": "위력 120 · 실버디의 메모리에 따라 타입이 바뀝니다.",
+      "power": 120,
+      "pp": 12,
+      "priority": 0,
+      "accuracy": 100,
+      "contact": true,
+      "sound": false,
+      "target": "normal",
+      "damageClass": "physical"
+    },
+    "Mach Punch": {
+      "en": "Mach Punch",
+      "ko": "마하펀치",
+      "type": "격투",
+      "category": "attack",
+      "desc": "우선도 +1의 격투 공격입니다.",
+      "power": 40,
+      "pp": 20,
+      "priority": 1,
+      "accuracy": 100,
+      "contact": true,
+      "sound": false,
+      "target": "normal",
+      "damageClass": "physical"
+    },
+    "Power Whip": {
+      "en": "Power Whip",
+      "ko": "파워휩",
+      "type": "풀",
+      "category": "attack",
+      "desc": "위력 120.",
+      "power": 120,
+      "pp": 12,
+      "priority": 0,
+      "accuracy": 85,
+      "contact": true,
+      "sound": false,
+      "target": "normal",
+      "damageClass": "physical"
     }
   },
   "items": {
@@ -3419,11 +3526,11 @@
       "desc": "효과가 굉장한 격투 타입 기술을 받을 때 한 번 데미지를 줄인다."
     },
     "Delphoxite": {
-      "ko": null,
+      "ko": "마폭시나이트",
       "desc": "마폭시가 지니면 배틀 중 메가마폭시로 메가진화할 수 있다."
     },
     "Dragoninite": {
-      "ko": null,
+      "ko": "망나뇽나이트",
       "desc": "망나뇽이 지니면 배틀 중 메가망나뇽으로 메가진화할 수 있다."
     },
     "Fairy Feather": {
@@ -3431,7 +3538,7 @@
       "desc": "지닌 포켓몬의 페어리 타입 기술 위력이 올라간다."
     },
     "Floettite": {
-      "ko": null,
+      "ko": "플라엣테나이트",
       "desc": "플라엣테(영원의 꽃)가 지니면 배틀 중 메가진화할 수 있다."
     },
     "Focus Sash": {
@@ -3439,7 +3546,7 @@
       "desc": "HP가 가득일 때 일격에 쓰러질 공격을 받아도 HP 1로 버틴다(1회용)."
     },
     "Froslassite": {
-      "ko": null,
+      "ko": "눈여아나이트",
       "desc": "눈여아가 지니면 배틀 중 메가눈여아로 메가진화할 수 있다."
     },
     "Gengarite": {
@@ -3447,7 +3554,7 @@
       "desc": "팬텀이 지니면 배틀 중 메가팬텀으로 메가진화할 수 있다."
     },
     "Glimmoranite": {
-      "ko": null,
+      "ko": "킬라플로르나이트",
       "desc": "킬라플로르가 지니면 배틀 중 메가진화할 수 있다."
     },
     "Grassy Seed": {
@@ -3495,7 +3602,7 @@
       "desc": "사이코필드일 때 지닌 포켓몬의 특수방어가 1랭크 올라간다(1회용)."
     },
     "Raichunite Y": {
-      "ko": null,
+      "ko": "라이츄나이트Y",
       "desc": "라이츄가 지니면 배틀 중 메가라이츄Y로 메가진화할 수 있다."
     },
     "Rocky Helmet": {
@@ -3511,7 +3618,7 @@
       "desc": "핫삼이 지니면 배틀 중 메가핫삼으로 메가진화할 수 있다."
     },
     "Scovillainite": {
-      "ko": null,
+      "ko": "스코빌런나이트",
       "desc": "스코빌런이 지니면 배틀 중 메가스코빌런으로 메가진화할 수 있다."
     },
     "Sharp Beak": {
@@ -3523,7 +3630,7 @@
       "desc": "HP가 절반 이하가 되면 HP를 조금 회복한다(1회용)."
     },
     "Staraptite": {
-      "ko": null,
+      "ko": "찌르호크나이트",
       "desc": "찌르호크가 지니면 배틀 중 메가찌르호크로 메가진화할 수 있다."
     },
     "Tyranitarite": {
@@ -3610,6 +3717,113 @@
       "ko": "구애안경",
       "en": "Choice Specs",
       "desc": "특수공격이 1.5배가 되며, 교체 전까지 처음 사용한 기술로 고정됩니다."
+    },
+    "Electric Seed": {
+      "ko": "일렉트릭시드",
+      "en": "Electric Seed",
+      "desc": "일렉트릭필드가 펼쳐져 있으면 소비해 방어를 1랭크 높입니다."
+    },
+    "Fighting Memory": {
+      "ko": "파이트메모리",
+      "en": "Fighting Memory",
+      "memoryType": "격투",
+      "desc": "실버디와 멀티어택을 격투 타입으로 바꿉니다."
+    },
+    "Flying Memory": {
+      "ko": "플라잉메모리",
+      "en": "Flying Memory",
+      "memoryType": "비행",
+      "desc": "실버디와 멀티어택을 비행 타입으로 바꿉니다."
+    },
+    "Poison Memory": {
+      "ko": "포이즌메모리",
+      "en": "Poison Memory",
+      "memoryType": "독",
+      "desc": "실버디와 멀티어택을 독 타입으로 바꿉니다."
+    },
+    "Ground Memory": {
+      "ko": "그라운드메모리",
+      "en": "Ground Memory",
+      "memoryType": "땅",
+      "desc": "실버디와 멀티어택을 땅 타입으로 바꿉니다."
+    },
+    "Rock Memory": {
+      "ko": "록메모리",
+      "en": "Rock Memory",
+      "memoryType": "바위",
+      "desc": "실버디와 멀티어택을 바위 타입으로 바꿉니다."
+    },
+    "Bug Memory": {
+      "ko": "버그메모리",
+      "en": "Bug Memory",
+      "memoryType": "벌레",
+      "desc": "실버디와 멀티어택을 벌레 타입으로 바꿉니다."
+    },
+    "Ghost Memory": {
+      "ko": "고스트메모리",
+      "en": "Ghost Memory",
+      "memoryType": "고스트",
+      "desc": "실버디와 멀티어택을 고스트 타입으로 바꿉니다."
+    },
+    "Steel Memory": {
+      "ko": "스틸메모리",
+      "en": "Steel Memory",
+      "memoryType": "강철",
+      "desc": "실버디와 멀티어택을 강철 타입으로 바꿉니다."
+    },
+    "Fire Memory": {
+      "ko": "파이어메모리",
+      "en": "Fire Memory",
+      "memoryType": "불꽃",
+      "desc": "실버디와 멀티어택을 불꽃 타입으로 바꿉니다."
+    },
+    "Water Memory": {
+      "ko": "워터메모리",
+      "en": "Water Memory",
+      "memoryType": "물",
+      "desc": "실버디와 멀티어택을 물 타입으로 바꿉니다."
+    },
+    "Grass Memory": {
+      "ko": "그래스메모리",
+      "en": "Grass Memory",
+      "memoryType": "풀",
+      "desc": "실버디와 멀티어택을 풀 타입으로 바꿉니다."
+    },
+    "Electric Memory": {
+      "ko": "일렉트릭메모리",
+      "en": "Electric Memory",
+      "memoryType": "전기",
+      "desc": "실버디와 멀티어택을 전기 타입으로 바꿉니다."
+    },
+    "Psychic Memory": {
+      "ko": "사이킥메모리",
+      "en": "Psychic Memory",
+      "memoryType": "에스퍼",
+      "desc": "실버디와 멀티어택을 에스퍼 타입으로 바꿉니다."
+    },
+    "Ice Memory": {
+      "ko": "아이스메모리",
+      "en": "Ice Memory",
+      "memoryType": "얼음",
+      "desc": "실버디와 멀티어택을 얼음 타입으로 바꿉니다."
+    },
+    "Dragon Memory": {
+      "ko": "드래곤메모리",
+      "en": "Dragon Memory",
+      "memoryType": "드래곤",
+      "desc": "실버디와 멀티어택을 드래곤 타입으로 바꿉니다."
+    },
+    "Dark Memory": {
+      "ko": "다크메모리",
+      "en": "Dark Memory",
+      "memoryType": "악",
+      "desc": "실버디와 멀티어택을 악 타입으로 바꿉니다."
+    },
+    "Fairy Memory": {
+      "ko": "페어리메모리",
+      "en": "Fairy Memory",
+      "memoryType": "페어리",
+      "desc": "실버디와 멀티어택을 페어리 타입으로 바꿉니다."
     }
   },
   "abilities": {
@@ -3908,6 +4122,36 @@
       "ko": "불굴의방패",
       "en": "Dauntless Shield",
       "desc": "배틀 중 처음 등장할 때 방어가 1랭크 올라갑니다."
+    },
+    "RKS System": {
+      "en": "RKS System",
+      "ko": "AR시스템",
+      "desc": "메모리로 자신의 타입과 멀티어택의 타입을 바꿉니다. 이 구성에서는 노말 타입입니다."
+    },
+    "Leaf Guard": {
+      "en": "Leaf Guard",
+      "ko": "리프가드",
+      "desc": "쾌청일 때 새로운 주요 상태이상에 걸리지 않습니다."
+    },
+    "Stalwart": {
+      "en": "Stalwart",
+      "ko": "굳건한신념",
+      "desc": "상대의 기술 유도를 무시합니다. 1대1에서는 유도할 다른 대상이 없습니다."
+    },
+    "Sturdy": {
+      "en": "Sturdy",
+      "ko": "옹골참",
+      "desc": "HP가 가득 차 있을 때 일격에 쓰러질 공격을 HP 1로 버팁니다."
+    },
+    "Vital Spirit": {
+      "en": "Vital Spirit",
+      "ko": "의기양양",
+      "desc": "잠들지 않습니다."
+    },
+    "Overgrow": {
+      "ko": "심록",
+      "en": "Overgrow",
+      "desc": "HP가 최대의 ⅓ 이하일 때 풀 기술의 위력이 1.5배가 됩니다."
     }
   },
   "practiceSets": {

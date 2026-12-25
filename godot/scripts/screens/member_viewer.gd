@@ -103,6 +103,8 @@ func _build() -> void:
 	if m.has("item") or m.has("ability") or f.has("battleAbility"):
 		_col.add_child(_held(m, f))
 	_col.add_child(_moves(m.get("moves", sp.get("moves", [])), m.has("moves") or sp.has("moves")))
+	if not m.get("practiceMoves", []).is_empty():
+		_col.add_child(_moves(m["practiceMoves"], true, "연습용 보완 기술"))
 	if set_id == "pokemon":
 		_col.add_child(UI.label("이 포켓몬을 쓰는 팀: %d" % Data.usage(set_id, m["species"]), 21, UI.TEXT_DIM))
 
@@ -161,10 +163,10 @@ func _held(m: Dictionary, form: Dictionary) -> Control:
 			col.add_child(Lay.wrap(str(info["desc"]), 20, UI.TEXT_DIM))
 	return c[0]
 
-func _moves(ids: Array, known: bool) -> Control:
+func _moves(ids: Array, known: bool, title := "기술") -> Control:
 	var c := Lay.card(UI.PANEL, 18)
 	var col: VBoxContainer = c[1]
-	col.add_child(UI.label("기술", 26, UI.ACCENT))
+	col.add_child(UI.label(title, 26, UI.ACCENT))
 	if ids.is_empty():
 		col.add_child(Lay.wrap("이 팀의 기술 구성은 아직 확인하지 못했습니다." if known or set_id == "pokemon" else "기술 정보 없음", 22, UI.TEXT_DIM))
 		return c[0]
@@ -179,7 +181,7 @@ func _moves(ids: Array, known: bool) -> Control:
 			head.add_child(UI.chip(str(mv["type"]), Data.type_color(str(mv["type"]))))
 		if mv.get("power") != null:
 			head.add_child(UI.chip("위력 %d" % int(mv["power"]), UI.TEXT))
-		if mv.has("cost"):
+		if mv.has("pp"):
 			head.add_child(UI.chip("PP %d" % int(mv["pp"]), Color(0.62, 0.82, 1.0)))
 		box.add_child(head)
 		if mv.has("desc"):

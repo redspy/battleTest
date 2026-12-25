@@ -2929,6 +2929,319 @@
           "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/9/97/latest/20240103111243/Miraidon_HOME.webm"
         }
       ]
+    },
+    {
+      "id": "silvally",
+      "no": 773,
+      "en": "Silvally",
+      "ko": "실버디",
+      "types": [
+        "노말"
+      ],
+      "role": "물리 선봉",
+      "roleText": "물리 선봉",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0773_silvally_base",
+          "baseStats": {
+            "hp": 95,
+            "atk": 95,
+            "def": 95,
+            "spa": 95,
+            "spd": 95,
+            "spe": 95
+          },
+          "battleAbility": "RKS System",
+          "weightKg": 100.5,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Silvally_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/0/02/latest/20240103105837/Silvally_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "centiskorch",
+      "no": 851,
+      "en": "Centiskorch",
+      "ko": "다태우지네",
+      "types": [
+        "불꽃",
+        "벌레"
+      ],
+      "role": "거다이백화 포박",
+      "roleText": "거다이백화 포박",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0851_centiskorch_base",
+          "baseStats": {
+            "hp": 100,
+            "atk": 115,
+            "def": 65,
+            "spa": 90,
+            "spd": 90,
+            "spe": 65
+          },
+          "battleAbility": "Flame Body",
+          "weightKg": 120,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Centiskorch_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/e/e4/latest/20240103102956/Centiskorch_HOME.webm"
+        },
+        {
+          "id": "gmax",
+          "label": "거다이맥스",
+          "file": "0851_centiskorch_gmax",
+          "baseStats": {
+            "hp": 100,
+            "atk": 115,
+            "def": 65,
+            "spa": 90,
+            "spd": 90,
+            "spe": 65
+          },
+          "battleAbility": "Flame Body",
+          "weightKg": 0,
+          "assetSource": "https://play.pokemonshowdown.com/sprites/ani/",
+          "assetUrl": "https://play.pokemonshowdown.com/sprites/ani/centiskorch-gmax.gif"
+        }
+      ]
+    },
+    {
+      "id": "zarude",
+      "no": 893,
+      "en": "Zarude",
+      "ko": "자루도",
+      "types": [
+        "악",
+        "풀"
+      ],
+      "role": "물리 교체 공격",
+      "roleText": "물리 교체 공격",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0893_zarude_base",
+          "baseStats": {
+            "hp": 105,
+            "atk": 120,
+            "def": 105,
+            "spa": 70,
+            "spd": 95,
+            "spe": 105
+          },
+          "battleAbility": "Leaf Guard",
+          "weightKg": 70,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Zarude_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/7/72/latest/20240103112006/Zarude_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "dragapult",
+      "no": 887,
+      "en": "Dragapult",
+      "ko": "드래펄트",
+      "types": [
+        "드래곤",
+        "고스트"
+      ],
+      "role": "고속 특수 공격",
+      "roleText": "고속 특수 공격",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0887_dragapult_base",
+          "baseStats": {
+            "hp": 88,
+            "atk": 120,
+            "def": 75,
+            "spa": 100,
+            "spd": 75,
+            "spe": 142
+          },
+          "battleAbility": "Infiltrator",
+          "weightKg": 50,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Dragapult_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/a/ab/latest/20240103104139/Dragapult_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "duraludon",
+      "no": 884,
+      "en": "Duraludon",
+      "ko": "두랄루돈",
+      "types": [
+        "강철",
+        "드래곤"
+      ],
+      "role": "거다이감쇠 PP 압박",
+      "roleText": "거다이감쇠 PP 압박",
+      "canEvolve": true,
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0884_duraludon_base",
+          "baseStats": {
+            "hp": 70,
+            "atk": 95,
+            "def": 115,
+            "spa": 120,
+            "spd": 50,
+            "spe": 85
+          },
+          "battleAbility": "Stalwart",
+          "weightKg": 40,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Duraludon_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/2/2f/latest/20240103103515/Duraludon_HOME.webm"
+        },
+        {
+          "id": "gmax",
+          "label": "거다이맥스",
+          "file": "0884_duraludon_gmax",
+          "baseStats": {
+            "hp": 70,
+            "atk": 95,
+            "def": 115,
+            "spa": 120,
+            "spd": 50,
+            "spe": 85
+          },
+          "battleAbility": "Stalwart",
+          "weightKg": 0,
+          "assetSource": "https://play.pokemonshowdown.com/sprites/ani/",
+          "assetUrl": "https://play.pokemonshowdown.com/sprites/ani/duraludon-gmax.gif"
+        }
+      ]
+    },
+    {
+      "id": "malamar",
+      "no": 687,
+      "en": "Malamar",
+      "ko": "칼라마네로",
+      "types": [
+        "악",
+        "에스퍼"
+      ],
+      "role": "엄청난힘 랭크업",
+      "roleText": "엄청난힘 랭크업",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0687_malamar_base",
+          "baseStats": {
+            "hp": 86,
+            "atk": 92,
+            "def": 88,
+            "spa": 68,
+            "spd": 75,
+            "spe": 73
+          },
+          "battleAbility": "Contrary",
+          "weightKg": 47,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Malamar_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/9/96/latest/20240103104226/Malamar_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "avalugg",
+      "no": 713,
+      "en": "Avalugg",
+      "ko": "크레베이스",
+      "types": [
+        "얼음"
+      ],
+      "role": "물리 방어·설치물 제거",
+      "roleText": "물리 방어·설치물 제거",
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0713_avalugg_base",
+          "baseStats": {
+            "hp": 95,
+            "atk": 117,
+            "def": 184,
+            "spa": 44,
+            "spd": 46,
+            "spe": 28
+          },
+          "battleAbility": "Sturdy",
+          "weightKg": 505,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Avalugg_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/f/fc/latest/20240103105108/Avalugg_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "tyrogue",
+      "no": 236,
+      "en": "Tyrogue",
+      "ko": "배루키",
+      "types": [
+        "격투"
+      ],
+      "role": "선공기·카운터",
+      "roleText": "선공기·카운터",
+      "canEvolve": true,
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0236_tyrogue_base",
+          "baseStats": {
+            "hp": 35,
+            "atk": 35,
+            "def": 35,
+            "spa": 35,
+            "spd": 35,
+            "spe": 35
+          },
+          "battleAbility": "Vital Spirit",
+          "weightKg": 21,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Tyrogue_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/8/8c/latest/20240103103724/Tyrogue_HOME.webm"
+        }
+      ]
+    },
+    {
+      "id": "drakloak",
+      "no": 886,
+      "en": "Drakloak",
+      "ko": "드래런치",
+      "types": [
+        "드래곤",
+        "고스트"
+      ],
+      "role": "고속 특수 교체 공격",
+      "roleText": "고속 특수 교체 공격",
+      "canEvolve": true,
+      "forms": [
+        {
+          "id": "base",
+          "label": "기본",
+          "file": "0886_drakloak_base",
+          "baseStats": {
+            "hp": 68,
+            "atk": 80,
+            "def": 50,
+            "spa": 60,
+            "spd": 50,
+            "spe": 102
+          },
+          "battleAbility": "Infiltrator",
+          "weightKg": 11,
+          "assetSource": "https://www.wikidex.net/wiki/Archivo:Drakloak_HOME.webm",
+          "assetUrl": "https://images.wikidexcdn.net/mwuploads/wikidex/6/61/latest/20240103102535/Drakloak_HOME.webm"
+        }
+      ]
     }
   ]
 }

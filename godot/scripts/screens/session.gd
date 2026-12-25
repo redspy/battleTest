@@ -157,7 +157,7 @@ func _battle_rules(view: Dictionary, editable: bool) -> Control:
 	var col: VBoxContainer = card[1]
 	col.add_child(UI.label("대전 규칙", 27, UI.ACCENT))
 	if not editable:
-		col.add_child(Lay.wrap("%d인 배틀 · 거다이맥스 %s" % [count, "켬" if gmax else "끔"], 24))
+		col.add_child(Lay.wrap("%d인 배틀 · 다이맥스·거다이맥스 %s" % [count, "켬" if gmax else "끔"], 24))
 		return card[0]
 	var counts := HBoxContainer.new()
 	counts.add_theme_constant_override("separation", 8)
@@ -167,14 +167,13 @@ func _battle_rules(view: Dictionary, editable: bool) -> Control:
 		pick.tapped.connect(func(): Net.send({"t": "rules", "pickCount": size_value}))
 		counts.add_child(pick)
 	col.add_child(counts)
-	var modes := HBoxContainer.new()
-	modes.add_theme_constant_override("separation", 8)
-	for enabled in [true, false]:
-		var toggle := UI.button("거다이맥스 켬" if enabled else "거다이맥스 끔", 23, enabled == gmax, enabled == gmax)
-		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		toggle.tapped.connect(func(): Net.send({"t": "rules", "allowGmax": enabled}))
-		modes.add_child(toggle)
-	col.add_child(modes)
+	var toggle := CheckBox.new()
+	toggle.text = "다이맥스·거다이맥스 허용"
+	toggle.custom_minimum_size.y = 58
+	toggle.add_theme_font_size_override("font_size", 24)
+	toggle.set_pressed_no_signal(gmax)
+	toggle.toggled.connect(func(enabled: bool): Net.send({"t": "rules", "allowGmax": enabled}))
+	col.add_child(toggle)
 	return card[0]
 
 func _open_team_picker(opponent: bool) -> void:
@@ -208,6 +207,7 @@ func _build_pick(v: Dictionary) -> void:
 	var theirs: Array = Data.team(SET_ID, str(players[1 - me]["team"]))["members"]
 	var w := Lay.member_cell_width(self)
 
+	_col.add_child(UI.chip("다이맥스·거다이맥스 %s" % ("허용" if v.get("allowGmax", Net.DEFAULT_GMAX) else "제한"), UI.ACCENT))
 	_col.add_child(UI.label("상대 팀 (탭하면 자세히)", 26, UI.ACCENT))
 	_col.add_child(_grid(theirs, w, [], func(i: int): Nav.push(MemberViewer.new(SET_ID, theirs, i))))
 	var their_state := UI.chip("상대: 선출 완료" if players[1 - me]["picked"] else "상대: 고르는 중", EDGE_COLOR["good"] if players[1 - me]["picked"] else EDGE_COLOR["even"])

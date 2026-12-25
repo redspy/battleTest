@@ -23,7 +23,7 @@ static func create(picks0: Array, picks1: Array, rng_seed: int, set_id: String =
 			var id := str(member["species"])
 			var listed := str(member.get("form", "base"))
 			var mega := listed if listed.begins_with("mega") else ""
-			var form := str(member.get("preMegaForm", "eternal" if id == "floette" else "base")) if mega != "" else listed
+			var form := str(member.get("preMegaForm", "eternal" if id == "floette" else "base")) if mega != "" else ("base" if listed == "gmax" else listed)
 			var detail := Data.form(set_id, id, form)
 			var gmax := Data.form(set_id, id, "gmax")
 			var training: Dictionary = member.get("training", {})
@@ -35,13 +35,17 @@ static func create(picks0: Array, picks1: Array, rng_seed: int, set_id: String =
 			var pp := {}
 			for id_move in moves:
 				pp[id_move] = max_pp(set_id, str(id_move))
-			mons.append({ "id": id, "set": set_id, "form": form, "types": Data.types(set_id, id, form),
+			var mon := { "id": id, "set": set_id, "form": form, "types": Data.types(set_id, id, form),
 				"moves": moves, "pp": pp, "stats": stats, "canEvolve": sp.get("canEvolve", false), "teraType": member.get("teraType", ""),
 				"seat": seat, "mega": mega, "gmax": gmax.get("id") == "gmax", "dynamax": member.get("dynamax", false), "gmaxTurns": 0, "training": training,
 				"ability": member.get("ability", detail.get("battleAbility", "")), "item": member.get("item", ""),
 				"itemUsed": false, "choiceMove": "", "fresh": true, "status": "", "sleep": 0, "hp": hp, "max": hp,
 				"atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0, "accuracy": 0, "evasion": 0, "dot": 0, "slow": 0,
-				"guard": false, "guardChain": 0, "seen": false, "stageHistory": [] })
+				"guard": false, "guardChain": 0, "seen": false, "stageHistory": [] }
+			var memory_type := _memory_type(mon)
+			if memory_type != "" and mon["ability"] == "RKS System":
+				mon["types"] = [memory_type]
+			mons.append(mon)
 		mons[0]["seen"] = true
 		sides.append({ "active": 0, "mons": mons, "choice": null, "need": false, "usedGimmick": false, "tailwind": 0, "gmaxResidual": "", "gmaxResidualTurns": 0, "faints": 0, "effectSources": {} })
 	var state := { "turn": 1, "over": false, "winner": -1, "rng": rng_seed & 0x7fffffff, "sides": sides,
@@ -77,7 +81,12 @@ static func _configured_moves(set_id: String, member: Dictionary, species: Dicti
 	var roster: Array = sets.get(form_key, sets.get(id, species.get("moves", [])))
 	var recorded: Array = member.get("moves", [])
 	var configured := recorded.filter(func(move_id): return max_pp(set_id, str(move_id)) > 0)
-	return configured if not configured.is_empty() else roster.filter(func(move_id): return max_pp(set_id, str(move_id)) > 0)
+	if configured.is_empty():
+		return roster.filter(func(move_id): return max_pp(set_id, str(move_id)) > 0)
+	for move_id in member.get("practiceMoves", []):
+		if configured.size() < 4 and not configured.has(move_id) and max_pp(set_id, str(move_id)) > 0:
+			configured.append(move_id)
+	return configured
 
 static func _source(mon: Dictionary, category: String, id: String) -> String:
 	var labels := {
@@ -89,8 +98,20 @@ static func _source(mon: Dictionary, category: String, id: String) -> String:
 	var kind: String = { "abilities": "특성", "items": "도구" }[category]
 	return "%s의 %s %s" % [Data.display_name(mon["set"], mon["id"], mon["form"]), kind, name]
 
+static func _memory_type(mon: Dictionary) -> String:
+	if mon.get("id") != "silvally" or mon.get("itemUsed", false):
+		return ""
+	return str(Data.sets[mon["set"]]["items"].get(mon["item"], {}).get("memoryType", ""))
+
+static func _set_terrain(s: Dictionary, mon: Dictionary, value: String, ev: Array, source: String) -> void:
+	var extended: bool = mon["item"] == "Terrain Extender" and not mon["itemUsed"]
+	if extended:
+		source += " · 그라운드코트로 8턴"
+	_field(s, "terrain", value, ev, 8 if extended else 5, source)
+
 static func _field(s: Dictionary, key: String, value: String, ev: Array, turns := 5, source := "") -> void:
-	var previous: String = s[key]
+	if s[key] == value and int(s[key + "Turns"]) > 0:
+		return
 	s[key] = value
 	s[key + "Turns"] = turns
 	s["effectSources"][key] = source
@@ -98,7 +119,7 @@ static func _field(s: Dictionary, key: String, value: String, ev: Array, turns :
 	if key == "terrain":
 		for seat in 2:
 			_activate_seed(s, seat, ev)
-	elif key == "weather" and value == "눈" and previous != value:
+	elif key == "weather" and value == "눈":
 		for seat in 2:
 			_restore_ice_face(s, seat, ev)
 
@@ -106,9 +127,10 @@ static func _activate_seed(s: Dictionary, seat: int, ev: Array) -> void:
 	var mon := active(s, seat)
 	if mon["itemUsed"]:
 		return
-	if mon["item"] == "Grassy Seed" and s["terrain"] == "그래스필드":
+	var defense_seed: String = {"그래스필드": "Grassy Seed", "일렉트릭필드": "Electric Seed"}.get(s["terrain"], "")
+	if defense_seed != "" and mon["item"] == defense_seed:
 		mon["itemUsed"] = true
-		_stage(mon, seat, "def", 1, ev, _source(mon, "items", "Grassy Seed"))
+		_stage(mon, seat, "def", 1, ev, _source(mon, "items", defense_seed))
 	if mon["item"] == "Psychic Seed" and s["terrain"] == "사이코필드":
 		mon["itemUsed"] = true
 		_stage(mon, seat, "spd", 1, ev, _source(mon, "items", "Psychic Seed"))
@@ -156,24 +178,14 @@ static func _enter(s: Dictionary, seat: int, ev: Array, switching := true) -> vo
 		"Drizzle": _field(s, "weather", "비", ev, 5, _source(mon, "abilities", "Drizzle"))
 		"Sand Stream": _field(s, "weather", "모래바람", ev, 5, _source(mon, "abilities", "Sand Stream"))
 		"Snow Warning": _field(s, "weather", "눈", ev, 5, _source(mon, "abilities", "Snow Warning"))
-		"Grassy Surge": _field(s, "terrain", "그래스필드", ev, 5, _source(mon, "abilities", "Grassy Surge"))
-		"Psychic Surge":
-			var source := _source(mon, "abilities", "Psychic Surge")
-			var extended: bool = mon["item"] == "Terrain Extender" and not mon["itemUsed"]
-			if extended:
-				source += " · 그라운드코트로 8턴"
-			_field(s, "terrain", "사이코필드", ev, 8 if extended else 5, source)
-		"Electric Surge", "Hadron Engine":
-			var extended: bool = mon["item"] == "Terrain Extender" and not mon["itemUsed"]
-			var source := _source(mon, "abilities", mon["ability"])
-			if extended:
-				source += " · 그라운드코트로 8턴"
-			_field(s, "terrain", "일렉트릭필드", ev, 8 if extended else 5, source)
+		"Grassy Surge": _set_terrain(s, mon, "그래스필드", ev, _source(mon, "abilities", mon["ability"]))
+		"Psychic Surge": _set_terrain(s, mon, "사이코필드", ev, _source(mon, "abilities", mon["ability"]))
+		"Electric Surge", "Hadron Engine": _set_terrain(s, mon, "일렉트릭필드", ev, _source(mon, "abilities", mon["ability"]))
 		"Dauntless Shield":
 			if not mon.get("dauntlessUsed", false):
 				mon["dauntlessUsed"] = true
 				_stage(mon, seat, "def", 1, ev, _source(mon, "abilities", "Dauntless Shield"))
-		"Misty Surge": _field(s, "terrain", "미스트필드", ev, 5, _source(mon, "abilities", "Misty Surge"))
+		"Misty Surge": _set_terrain(s, mon, "미스트필드", ev, _source(mon, "abilities", mon["ability"]))
 		"Intimidate":
 			var foe := active(s, 1 - seat)
 			if foe["ability"] == "Mirror Armor":
@@ -331,7 +343,7 @@ static func _speed(s: Dictionary, seat: int) -> int:
 		speed = floori(speed * 1.5)
 	if s["sides"][seat]["tailwind"] > 0:
 		speed *= 2
-	if (mon["ability"] == "Sand Rush" and s["weather"] == "모래바람") or (mon["ability"] == "Swift Swim" and s["weather"] == "비") or (mon["ability"] == "Chlorophyll" and s["weather"] == "쾌청") or (mon["ability"] == "Unburden" and mon["itemUsed"]):
+	if (mon["ability"] == "Sand Rush" and s["weather"] == "모래바람") or (mon["ability"] == "Swift Swim" and s["weather"] == "비") or (mon["ability"] == "Chlorophyll" and s["weather"] == "쾌청") or (mon["ability"] == "Unburden" and mon["itemUsed"] and not mon.get("lostItemBeforeSwitch", false)):
 		speed *= 2
 	return speed
 
@@ -409,6 +421,9 @@ static func damage(att: Dictionary, defender: Dictionary, mv: Dictionary, roll: 
 		_damage_step(trace, "진화의휘석", 1.5)
 		defense = floori(defense * 1.5)
 	var power := int(mv["power"])
+	if move_name(mv) == "Solar Beam" and not mv.get("maxMove", false) and s.get("weather", "") in ["비", "모래바람", "눈"]:
+		_damage_step(trace, "날씨 · 솔라빔", 0.5)
+		power = floori(power * 0.5)
 	if mv.get("superEffectiveBoost", false) and multiplier > 1.0:
 		_damage_step(trace, "효과가 굉장할 때 위력", 4.0 / 3.0)
 		power = roundi(power * (5461.0 / 4096.0))
@@ -593,7 +608,7 @@ static func legal(s: Dictionary, seat: int) -> Array:
 	if (not need_phase and active(s, seat).get("charge", "") != "") or (need_phase and pivot_seat < 0 and not side["need"]):
 		return out
 	var mon := active(s, seat)
-	var trapped: bool = "고스트" not in mon["types"] and (mon.get("trapped", false) or (active(s, 1 - seat)["ability"] == "Shadow Tag" and mon["ability"] != "Shadow Tag"))
+	var trapped: bool = "고스트" not in mon["types"] and (mon.get("trapped", false) or int(mon.get("bindTurns", 0)) > 0 or (active(s, 1 - seat)["ability"] == "Shadow Tag" and mon["ability"] != "Shadow Tag"))
 	for i in side["mons"].size():
 		if i != int(side["active"]) and int(side["mons"][i]["hp"]) > 0 and (need_phase or not trapped):
 			out.append({ "k": "swap", "to": i, "ok": true, "why": "" })
@@ -655,7 +670,9 @@ static func _swap(s: Dictionary, seat: int, to: int, ev: Array) -> void:
 		_set_form(old, "base")
 	old["slow"] = 0
 	old["choiceMove"] = ""
-	for flag in ["trapped", "leechSeed", "cursed", "recharge", "quickGuard", "destinyBond", "taunt", "encoreTurns", "encoreMove", "lastMove", "disableTurns", "disabledMove"]:
+	if old["itemUsed"]:
+		old["lostItemBeforeSwitch"] = true
+	for flag in ["trapped", "bindTurns", "leechSeed", "cursed", "recharge", "quickGuard", "destinyBond", "taunt", "encoreTurns", "encoreMove", "lastMove", "disableTurns", "disabledMove"]:
 		old.erase(flag)
 	if old.has("lostElectric"):
 		old.erase("lostElectric")
@@ -854,6 +871,9 @@ static func _residual(s: Dictionary, seat: int, ev: Array, phase: String) -> voi
 				_chip_damage(mon, seat, amount, ev, "seed")
 				_heal(active(s, 1 - seat), 1 - seat, amount, ev)
 		"status":
+			if int(mon.get("bindTurns", 0)) > 0:
+				mon["bindTurns"] -= 1
+				_chip_damage(mon, seat, maxi(1, floori(float(mon["stats"]["hp"]) / 8.0)), ev, "거다이백화")
 			if mon.get("cursed", false):
 				_chip_damage(mon, seat, maxi(1, floori(float(mon["max"]) / 4.0)), ev, "저주")
 			if mon["status"] in ["화상", "독"]:
@@ -904,6 +924,10 @@ static func _chip_damage(mon: Dictionary, seat: int, amount: int, ev: Array, sou
 
 static func _effective_move(s: Dictionary, mon: Dictionary, id: String) -> Dictionary:
 	var mv := move(mon["set"], id).duplicate()
+	if id == "Multi-Attack":
+		var memory_type := _memory_type(mon)
+		if memory_type != "":
+			mv["type"] = memory_type
 	if mon["ability"] in ["Pixilate", "Aerilate", "Refrigerate", "Dragonize"] and mv.get("power") != null and mv["type"] == "노말" and not mv.get("typeless", false):
 		mv["type"] = { "Pixilate": "페어리", "Aerilate": "비행", "Refrigerate": "얼음", "Dragonize": "드래곤" }[mon["ability"]]
 		mv["power"] = floori(int(mv["power"]) * 1.2)
@@ -968,6 +992,13 @@ static func _effective_move(s: Dictionary, mon: Dictionary, id: String) -> Dicti
 				if mon["id"] == "rillaboom":
 					mv["power"] = 160
 					mv["effects"] = []
+			if mon["form"] == "gmax":
+				if mon["id"] == "centiskorch" and mv["type"] == "불꽃":
+					mv["ko"] = "거다이백화"
+					mv["effects"] = [{"kind": "gmaxBind"}]
+				elif mon["id"] == "duraludon" and mv["type"] == "드래곤":
+					mv["ko"] = "거다이감쇠"
+					mv["effects"] = [{"kind": "gmaxDepletion"}]
 			if mon["id"] == "lapras" and mon["form"] == "gmax" and mv["type"] == "얼음":
 				mv["ko"] = "거다이선율"
 				mv["effects"] = [{"kind": "screen", "key": "auroraVeil", "ignoreWeather": true}]
@@ -1006,8 +1037,10 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 			ev.append({ "e": "transform", "seat": seat, "mon": mon.duplicate(true), "what": "배틀스위치" })
 	if mon["sleep"] > 0:
 		mon["sleep"] -= 1
-		ev.append({ "e": "status", "seat": seat, "what": "잠들어 있다" })
-		return
+		if int(mon["sleep"]) > 0:
+			ev.append({ "e": "status", "seat": seat, "what": "잠들어 있다" })
+			return
+		ev.append({ "e": "status", "seat": seat, "what": "잠에서 깼다" })
 	if mon.get("confusion", 0) > 0:
 		mon["confusion"] -= 1
 		if _rand(s) < 1.0 / 3.0:
@@ -1052,6 +1085,8 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 				ev.append({ "e": "status", "seat": seat, "what": "힘을 모으고 있다" })
 				return
 	var accuracy := float(mv.get("accuracy", 100))
+	if move_id in ["Thunder", "Hurricane"] and s["weather"] == "쾌청":
+		accuracy = 50
 	var aim := clampi(int(mon["accuracy"]) - (0 if mv.get("ignoreEvasion", false) else int(foe["evasion"])), -6, 6)
 	if str(mv.get("target", "")) in ["normal", "any", "allAdjacentFoes", "allAdjacent"] and not mv.get("maxMove", false) and not mv.get("alwaysHit", false):
 		accuracy *= float(3 + maxi(0, aim)) / float(3 - mini(0, aim))
@@ -1151,7 +1186,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 		if move_id == "Heavy Slam" and not mv.get("maxMove", false):
 			var ratio := float(Data.form(mon["set"], mon["id"], mon["form"]).get("weightKg", 0)) / maxf(0.1, weight)
 			mv["power"] = 120 if ratio >= 5 else (100 if ratio >= 4 else (80 if ratio >= 3 else (60 if ratio >= 2 else 40)))
-		if move_id == "Knock Off" and foe["item"] != "" and not foe["itemUsed"] and foe["mega"] == "":
+		if move_id == "Knock Off" and foe["item"] != "" and not foe["itemUsed"] and foe["mega"] == "" and _memory_type(foe) == "":
 			mv["power"] = floori(int(mv["power"]) * 1.5)
 		var hits := _hit_count(s, mon, mv)
 		for hit_index in hits:
@@ -1308,6 +1343,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 					_clear_side(side, HAZARDS.keys())
 					mon.erase("leechSeed")
 					mon.erase("trapped")
+					mon.erase("bindTurns")
 					_stage(mon, seat, "spe", 1, ev, move_source)
 			"invertStages":
 				for stat in Data.BATTLE_RANKS:
@@ -1320,7 +1356,7 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 			"randomStatus":
 				_apply_status(foe, foe_seat, ["독", "마비", "잠듦"][int(_rand(s) * 3.0)], ev, s)
 			"knockOff":
-				if landed_on_foe and foe["mega"] == "" and foe["item"] != "" and not foe["itemUsed"]:
+				if landed_on_foe and foe["mega"] == "" and foe["item"] != "" and not foe["itemUsed"] and _memory_type(foe) == "":
 					ev.append({"e": "status", "seat": foe_seat, "what": "%s 제거" % _source(foe, "items", foe["item"])})
 					foe["item"] = ""
 					foe["itemUsed"] = true
@@ -1339,6 +1375,15 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 				foe_side["gmaxResidual"] = e["type"]
 				foe_side["gmaxResidualTurns"] = 4
 				foe_side["effectSources"]["gmaxResidual"] = move_source
+			"gmaxBind":
+				if connected and not foe["guard"] and int(foe.get("bindTurns", 0)) == 0:
+					foe["bindTurns"] = 4 + int(_rand(s) * 2.0)
+					ev.append({"e": "status", "seat": foe_seat, "what": "거다이백화에 붙잡혔다"})
+			"gmaxDepletion":
+				var last := str(foe.get("lastMove", ""))
+				if landed_on_foe and not foe["guard"] and int(foe["pp"].get(last, 0)) > 0:
+					foe["pp"][last] = maxi(0, int(foe["pp"][last]) - 2)
+					ev.append({"e": "status", "seat": foe_seat, "what": "%s PP 감소" % move(foe["set"], last).get("ko", last)})
 			"trap":
 				if "고스트" not in foe["types"]:
 					foe["trapped"] = true
@@ -1366,8 +1411,10 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 				else:
 					s["effectSources"].erase("trickRoom")
 				ev.append({ "e": "field", "what": "트릭룸" if s["trickRoom"] > 0 else "트릭룸 해제", "source": move_source, "key": "trickRoom", "turns": s["trickRoom"] })
-			"weather", "terrain":
-				_field(s, str(e["kind"]), str(e["value"]), ev, 5, move_source)
+			"weather":
+				_field(s, "weather", str(e["value"]), ev, 5, move_source)
+			"terrain":
+				_set_terrain(s, mon, str(e["value"]), ev, move_source)
 			"status":
 				_apply_status(foe, foe_seat, str(e["status"]), ev, s)
 			"flinch":
@@ -1420,7 +1467,8 @@ static func _use(s: Dictionary, seat: int, move_id: String, ev: Array, target :=
 					foe["slow"] = int(e["turns"])
 					ev.append({ "e": "status", "seat": foe_seat, "what": "둔화" })
 			"heal", "lifesteal":
-				var amount := int(float(mon["max"]) * float(e["pct"]) / 100.0) if e["kind"] == "heal" else int(dealt * float(e["pct"]) / 100.0)
+				var amount_float := float(mon["max"] if e["kind"] == "heal" else dealt) * float(e["pct"]) / 100.0
+				var amount := roundi(amount_float) if e.get("roundHalfUp", false) else floori(amount_float)
 				amount = mini(amount, int(mon["max"]) - int(mon["hp"]))
 				if amount > 0:
 					mon["hp"] = int(mon["hp"]) + amount
@@ -1523,6 +1571,8 @@ static func _check_sitrus(mon: Dictionary, seat: int, foe: Dictionary, ev: Array
 			_heal(mon, seat, floori(float(mon["max"]) / 3.0), ev)
 
 static func _apply_status(mon: Dictionary, seat: int, status: String, ev: Array, s := {}) -> void:
+	if mon["ability"] == "Leaf Guard" and s.get("weather") == "쾌청":
+		return
 	var terrain := str(s.get("terrain", ""))
 	if _grounded(mon) and (terrain == "미스트필드" or (terrain == "일렉트릭필드" and status == "잠듦")):
 		return
@@ -1530,12 +1580,12 @@ static func _apply_status(mon: Dictionary, seat: int, status: String, ev: Array,
 		return
 	if (status == "화상" and mon["ability"] == "Thermal Exchange") or (mon["ability"] == "Flower Veil" and "풀" in mon["types"]):
 		return
-	if (status == "얼음" and mon["ability"] == "Magma Armor") or (status == "얼음" and "얼음" in mon["types"]) or (status == "화상" and "불꽃" in mon["types"]) or (status in ["독", "맹독"] and ("독" in mon["types"] or "강철" in mon["types"])) or (status == "마비" and "전기" in mon["types"]):
+	if (status == "얼음" and (mon["ability"] == "Magma Armor" or s.get("weather") == "쾌청")) or (status == "얼음" and "얼음" in mon["types"]) or (status == "화상" and "불꽃" in mon["types"]) or (status in ["독", "맹독"] and ("독" in mon["types"] or "강철" in mon["types"])) or (status == "마비" and "전기" in mon["types"]):
 		return
 	if status == "잠듦":
-		if mon["ability"] in ["Insomnia", "Vital Spirit"] or mon["gmaxTurns"] > 0:
+		if mon["ability"] in ["Insomnia", "Vital Spirit"]:
 			return
-		mon["sleep"] = 1
+		mon["sleep"] = 2 if s.is_empty() or _rand(s) < 1.0 / 3.0 else 3
 	else:
 		mon["status"] = status
 	ev.append({ "e": "status", "seat": seat, "what": status })

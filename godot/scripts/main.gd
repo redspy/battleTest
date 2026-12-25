@@ -403,7 +403,7 @@ func _soeul_test() -> bool:
 	if xerneas.get("charge") != "Geomancy" or xerneas["spa"] != 2:
 		return false
 	BEngine._use(state, 0, "Geomancy", events)
-	if xerneas.get("charge", "") != "" or xerneas["spa"] != 4 or xerneas["pp"]["Geomancy"] != 8:
+	if xerneas.get("charge", "") != "" or xerneas["spa"] != 4 or xerneas["pp"]["Geomancy"] != BEngine.max_pp(Net.SET_ID, "Geomancy") - 2:
 		return false
 	var trace := BEngine.create([members[0], members[2]], [members[5]], 7)
 	if BEngine.active(trace, 0)["ability"] != "Intimidate":
@@ -806,12 +806,21 @@ func _imo_daeul_three_test() -> bool:
 	side.erase("stealthRock")
 	BEngine._swap(state, 0, 2, ev)
 	var froslass := BEngine.active(state, 0)
+	if froslass["form"] != "base" or froslass["ability"] != "Cursed Body" or not BEngine._gimmicks(state, 0).has("mega"):
+		return false
+	var base_speed := BEngine._speed(state, 0)
+	BEngine._transform(state, 0, "mega", ev)
+	if froslass["form"] != "mega" or froslass["ability"] != "Snow Warning" or state["weather"] != "눈" or BEngine._speed(state, 0) <= base_speed:
+		return false
+	BEngine._use(state, 0, "Aurora Veil", ev)
+	if side.get("auroraVeil") != 5:
+		return false
 	var mewtwo := BEngine.active(state, 1)
 	mewtwo["spa"] = 6
 	mewtwo["hp"] -= 20
 	var before := int(mewtwo["hp"])
 	BEngine._use(state, 1, "Psystrike", ev)
-	if froslass["hp"] != 1 or not froslass["itemUsed"] or mewtwo["hp"] != before - int(mewtwo["max"]) / 10:
+	if mewtwo["hp"] != before - int(mewtwo["max"]) / 10:
 		return false
 	BEngine._swap(state, 0, 3, ev)
 	var basculegion := BEngine.active(state, 0)
@@ -853,6 +862,129 @@ func _imo_daeul_three_test() -> bool:
 	venusaur["item"] = ""
 	return crits_with_lens > crits_without_lens and seed_damage > BEngine.damage(venusaur, palkia, drain, 100, state)
 
+func _daeul_four_test() -> bool:
+	var roster: Array = Data.team(Net.SET_ID, "daeul-4").get("members", [])
+	if roster.size() != 6:
+		return false
+	var events := []
+	var state := BEngine.create([roster[4], roster[5], roster[1]], [roster[2]], 7)
+	var sneasler: Dictionary = state["sides"][0]["mons"][1]
+	var normal_speed := int(sneasler["stats"]["spe"])
+	if sneasler["itemUsed"] or state["terrain"] != "일렉트릭필드":
+		return false
+	BEngine.submit(state, 0, {"k": "move", "id": "Volt Switch"})
+	BEngine.submit(state, 1, {"k": "move", "id": "Flash Cannon"})
+	if state.get("pivotSeat", -1) != 0:
+		return false
+	BEngine.submit(state, 0, {"k": "swap", "to": 1})
+	if not sneasler["itemUsed"] or sneasler["def"] != 1 or BEngine._speed(state, 0) != normal_speed * 2:
+		return false
+	if BEngine.preview_move(state, sneasler, "Acrobatics", "")["power"] != 110:
+		return false
+	BEngine._swap(state, 0, 2, events)
+	var glimmora := BEngine.active(state, 0)
+	if not BEngine._gimmicks(state, 0).has("mega"):
+		return false
+	BEngine._transform(state, 0, "mega", events)
+	if glimmora["form"] != "mega" or glimmora["ability"] != "Adaptability":
+		return false
+	BEngine._swap(state, 0, 1, events)
+	return sneasler["def"] == 0 and sneasler["itemUsed"] and BEngine._speed(state, 0) == normal_speed
+
+func _new_custom_gmax_test() -> bool:
+	var imo: Array = Data.team(Net.SET_ID, "imo-1").get("members", [])
+	var daeul: Array = Data.team(Net.SET_ID, "daeul-5").get("members", [])
+	if imo.size() != 6 or daeul.size() != 6:
+		return false
+	for roster in [imo, daeul]:
+		for mon: Dictionary in roster:
+			if mon["moves"].size() != 4 or mon["training"]["points"].values().reduce(func(sum, n): return sum + n, 0) != 66:
+				return false
+	var disabled := BEngine.create([imo[1]], [daeul[1]], 7)
+	var cent := BEngine.active(disabled, 0)
+	if cent["form"] != "base" or BEngine._gimmicks(disabled, 0).has("gmax"):
+		return false
+	var events := []
+	var enabled := BEngine.create([imo[1]], [daeul[1], daeul[5]], 7, Net.SET_ID, true)
+	if not BEngine._gimmicks(enabled, 0).has("gmax"):
+		return false
+	BEngine._transform(enabled, 0, "gmax", events)
+	var cent_max := BEngine.active(enabled, 0)
+	var hippo := BEngine.active(enabled, 1)
+	if cent_max["form"] != "gmax" or BEngine.preview_move(enabled, cent_max, "Flare Blitz", "")["ko"] != "거다이백화":
+		return false
+	BEngine._use(enabled, 0, "Flare Blitz", events)
+	if not int(hippo.get("bindTurns", 0)) in [4, 5] or BEngine.legal(enabled, 1).any(func(a): return a["k"] == "swap" and a["ok"]):
+		return false
+	var hp := int(hippo["hp"])
+	BEngine._residual(enabled, 1, events, "status")
+	if hippo["hp"] >= hp:
+		return false
+	var depletion := BEngine.create([imo[4]], [daeul[1]], 7, Net.SET_ID, true)
+	BEngine._use(depletion, 1, "Stealth Rock", events)
+	var foe := BEngine.active(depletion, 1)
+	var pp := int(foe["pp"]["Stealth Rock"])
+	BEngine._transform(depletion, 0, "gmax", events)
+	BEngine._use(depletion, 0, "Dragon Pulse", events)
+	return foe["pp"]["Stealth Rock"] == pp - 2
+
+func _audit_regression_test() -> bool:
+	var events := []
+	var attacker := {"species": "raichu", "moves": ["Nuzzle"]}
+	var target := {"species": "mimikyu", "moves": ["Trick Room"]}
+	var state := BEngine.create([attacker], [target], 7)
+	BEngine._use(state, 0, "Nuzzle", events)
+	var mimic := BEngine.active(state, 1)
+	if mimic["form"] != "busted" or mimic["status"] != "마비":
+		return false
+	state = BEngine.create([{"species": "farigiraf", "moves": ["Twin Beam"]}], [attacker], 7)
+	events.clear()
+	BEngine._use(state, 0, "Twin Beam", events)
+	if events.filter(func(e): return e["e"] == "dmg" and e.get("seat") == 1).size() != 2:
+		return false
+	var normal := {"species": "silvally", "moves": ["Multi-Attack"], "item": "Life Orb"}
+	var fire := {"species": "silvally", "moves": ["Multi-Attack"], "item": "Fire Memory"}
+	state = BEngine.create([normal], [fire], 7)
+	var silvally := BEngine.active(state, 1)
+	if BEngine.active(state, 0)["types"] != ["노말"] or silvally["types"] != ["불꽃"] or BEngine.preview_move(state, silvally, "Multi-Attack", "")["type"] != "불꽃":
+		return false
+	BEngine._use(state, 0, "Knock Off", [])
+	if silvally["item"] != "Fire Memory":
+		return false
+	state = BEngine.create([{"species": "charizard", "moves": ["Solar Beam", "Hurricane"]}], [target], 7)
+	var user := BEngine.active(state, 0)
+	var foe := BEngine.active(state, 1)
+	var solar := BEngine.move(Net.SET_ID, "Solar Beam")
+	var clear_damage := BEngine.damage(user, foe, solar, 100, state)
+	for weather in ["비", "모래바람", "눈"]:
+		state["weather"] = weather
+		if BEngine.damage(user, foe, solar, 100, state) >= clear_damage:
+			return false
+	BEngine._field(state, "weather", "쾌청", [])
+	state["weatherTurns"] = 2
+	BEngine._field(state, "weather", "쾌청", [])
+	if state["weatherTurns"] != 2:
+		return false
+	var hits := {"쾌청": 0, "": 0, "비": 0}
+	for seed_value in range(1, 81):
+		for weather in hits:
+			state = BEngine.create([{"species": "mewtwo", "moves": ["Hurricane"]}], [{"species": "umbreon"}], seed_value)
+			state["weather"] = weather
+			BEngine._use(state, 0, "Hurricane", [])
+			foe = BEngine.active(state, 1)
+			hits[weather] += int(foe["hp"] < foe["max"])
+	if hits["쾌청"] >= hits[""] or hits["비"] != 80:
+		return false
+	state = BEngine.create([{"species": "rillaboom", "ability": "Grassy Surge", "item": "Terrain Extender", "moves": ["Misty Terrain"]}], [target], 7)
+	if state["terrainTurns"] != 8:
+		return false
+	BEngine._use(state, 0, "Misty Terrain", [])
+	if state["terrain"] != "미스트필드" or state["terrainTurns"] != 8:
+		return false
+	var floette: Dictionary = Data.team(Net.SET_ID, "ptc26-3")["members"].filter(func(m): return m["species"] == "floette")[0]
+	state = BEngine.create([floette], [target], 7)
+	return BEngine.active(state, 0)["moves"] == ["Moonblast", "Calm Mind", "Protect", "Light of Ruin"] and BEngine.max_pp(Net.SET_ID, "Light Screen") == 20
+
 func _selftest() -> void:
 	var fails := 0
 	if not _trick_room_duration_test():
@@ -873,6 +1005,15 @@ func _selftest() -> void:
 		fails += 1
 	if not _pivot_test() or not _pivot_variants_test():
 		print("[selftest] 유턴 및 같은 턴 교체 판정 오류")
+		fails += 1
+	if not _audit_regression_test():
+		print("[selftest] 전투 감사 회귀 테스트 오류")
+		fails += 1
+	if not _new_custom_gmax_test():
+		print("[selftest] 이모1·다을5 또는 거다이맥스 기술 오류")
+		fails += 1
+	if not _daeul_four_test():
+		print("[selftest] 다을4 일렉트릭시드·곡예 또는 메가진화 오류")
 		fails += 1
 	if not _imo_daeul_three_test():
 		print("[selftest] 이모·다을3 팀 또는 장착 도구 오류")

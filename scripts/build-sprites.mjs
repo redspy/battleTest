@@ -21,6 +21,44 @@ const SHARED_FORM_CANVASES = {
   '0778_mimikyu_busted': { width: 442, height: 503 },
 };
 
+// Use a single frame-relative bound for the whole animation so that it never zooms between poses.
+async function contentBounds(dst, { cols, frames, fw, fh }) {
+  const { data, info } = await sharp(dst).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let left = fw, top = fh, right = -1, bottom = -1;
+  for (let frame = 0; frame < frames; frame++) {
+    const xOffset = (frame % cols) * fw;
+    const yOffset = Math.floor(frame / cols) * fh;
+    for (let y = 0; y < fh; y++) {
+      let pixel = ((yOffset + y) * info.width + xOffset) * 4 + 3;
+      for (let x = 0; x < fw; x++, pixel += 4) {
+        if (data[pixel] <= 12) continue;
+        left = Math.min(left, x); right = Math.max(right, x);
+        top = Math.min(top, y); bottom = Math.max(bottom, y);
+      }
+    }
+  }
+  if (right < left) return [0, 0, fw, fh];
+  const margin = Math.max(1, Math.ceil(Math.max(fw, fh) * 0.015));
+  left = Math.max(0, left - margin);
+  top = Math.max(0, top - margin);
+  right = Math.min(fw, right + margin + 1);
+  bottom = Math.min(fh, bottom + margin + 1);
+  return [left, top, right - left, bottom - top];
+}
+
+function shareFormBounds(sprites, files) {
+  for (const size of ["big", "thumb"]) {
+    const forms = files.map(file => sprites[file]?.[size]);
+    if (forms.some(form => !form) || forms.some(form => form.fw !== forms[0].fw || form.fh !== forms[0].fh)) continue;
+    const boxes = forms.map(form => form.contentBounds);
+    const left = Math.min(...boxes.map(box => box[0]));
+    const top = Math.min(...boxes.map(box => box[1]));
+    const right = Math.max(...boxes.map(box => box[0] + box[2]));
+    const bottom = Math.max(...boxes.map(box => box[1] + box[3]));
+    for (const form of forms) form.sharedBounds = [left, top, right - left, bottom - top];
+  }
+}
+
 async function sheet(src, dst, { long, maxFrames }, previous, detailed, canvas) {
   const meta = await sharp(src).metadata();
   const pages = meta.pages ?? 1, w = meta.width, h = meta.pageHeight ?? meta.height;
@@ -43,8 +81,11 @@ async function sheet(src, dst, { long, maxFrames }, previous, detailed, canvas) 
       return elapsed;
     });
   }
-  const hasCurrentSettings = (!detailed && !canvas) || JSON.stringify(previous) === JSON.stringify(out);
-  if (!FORCE && hasCurrentSettings && existsSync(dst) && statSync(dst).mtimeMs > statSync(src).mtimeMs) return out;
+  const hasCurrentSettings = (!detailed && !canvas) || Object.keys(out).every(key => JSON.stringify(previous?.[key]) === JSON.stringify(out[key]));
+  if (!FORCE && hasCurrentSettings && existsSync(dst) && statSync(dst).mtimeMs > statSync(src).mtimeMs) {
+    out.contentBounds = previous?.contentBounds ?? await contentBounds(dst, out);
+    return out;
+  }
   const comps = [];
   for (let n = 0; n < idx.length; n++) {
     const input = await sharp(src, { page: idx[n] }).resize(frameW, frameH, { fit: 'fill' }).ensureAlpha().png().toBuffer();
@@ -52,6 +93,7 @@ async function sheet(src, dst, { long, maxFrames }, previous, detailed, canvas) 
   }
   await sharp({ create: { width: cols * fw, height: rows * fh, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite(comps).webp({ quality: detailed ? 96 : 82, alphaQuality: detailed ? 100 : 90 }).toFile(dst);
+  out.contentBounds = await contentBounds(dst, out);
   return out;
 }
 
@@ -85,6 +127,7 @@ for (const set of requestedSet ? [requestedSet] : readdirSync(join(ROOT, 'data')
       made++;
     }
   }
+  shareFormBounds(sprites, ["0778_mimikyu_base", "0778_mimikyu_busted"]);
   writeFileSync(manifest, JSON.stringify(sprites));
   const bytes = readdirSync(outSpr).filter((f) => f.endsWith('.webp')).reduce((a, f) => a + statSync(join(outSpr, f)).size, 0);
   console.log(`${set}: 그림 ${made}개 (없음 ${missing}), 시트 합계 ${(bytes / 1e6).toFixed(1)}MB`);

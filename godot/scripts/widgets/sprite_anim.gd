@@ -66,9 +66,12 @@ func _draw() -> void:
 	var fw := float(_meta["fw"])
 	var fh := float(_meta["fh"])
 	var cols := int(_meta["cols"])
-	var region := Rect2((_frame % cols) * fw, (_frame / cols) * fh, fw, fh)
-	var k := minf(size.x / fw, size.y / fh)
-	var dst := Vector2(fw, fh) * k
+	var bounds: Array = _meta.get("sharedBounds", _meta.get("contentBounds", [0, 0, fw, fh]))
+	var content_size := Vector2(float(bounds[2]), float(bounds[3]))
+	var origin := Vector2((_frame % cols) * fw + float(bounds[0]), (_frame / cols) * fh + float(bounds[1]))
+	var region := Rect2(origin, content_size)
+	var k := minf(size.x / content_size.x, size.y / content_size.y) * 0.94
+	var dst := content_size * k
 	var pos := Vector2((size.x - dst.x) / 2.0, size.y - dst.y if bottom else (size.y - dst.y) / 2.0)
 	if flip:
 		draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))

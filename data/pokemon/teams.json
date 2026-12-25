@@ -387,6 +387,181 @@
       "source": "https://www.smogon.com/articles/ubers-miraidon-resuspect"
     },
     {
+      "id": "imo-1",
+      "event": "CUSTOM",
+      "rank": 1,
+      "placement": "커스텀",
+      "name": "이모1",
+      "tags": [
+        "싱글",
+        "교체",
+        "거다이맥스",
+        "PP 압박"
+      ],
+      "summary": "실버디와 자루도의 유턴으로 유리한 상대를 만든 뒤 드래펄트로 속도를 잡는 팀입니다. 기본 선출은 실버디 → 두랄루돈 → 드래펄트입니다. 거다이맥스를 켜면 두랄루돈은 거다이감쇠로 상대 핵심 기술의 PP를 줄이고, 다태우지네는 거다이백화로 상대를 포박합니다. 두 후보 중 한 마리를 전투에서 변신시킵니다. 물 타입에는 자루도, 랭크 하락을 걸어 오는 상대에는 칼라마네로를 고려하세요.",
+      "roles": {
+        "silvally": "노말 자속 멀티어택을 쓰고 유턴으로 교대합니다. 칼춤으로 마무리를 노리거나 섀도크루로 고스트를 견제합니다.",
+        "centiskorch": "통굽부츠로 스텔스록을 피하고 불꽃몸으로 접촉 공격을 압박합니다. 거다이백화는 상대를 4~5턴 묶고 턴마다 피해를 줍니다.",
+        "zarude": "구애머리띠로 물리 화력을 높입니다. 물 타입은 풀 기술로, 고스트는 깨물어부수기로 상대하고 유턴으로 교대합니다.",
+        "dragapult": "구애안경과 높은 스피드로 특수 공격을 담당합니다. 틈새포착으로 대타와 장막을 무시합니다.",
+        "duraludon": "진화의휘석으로 양쪽 내구를 높입니다. 거다이감쇠는 상대가 마지막으로 사용한 기술의 PP를 2 줄입니다.",
+        "malamar": "심술꾸러기로 엄청난힘의 공격·방어 하락을 상승으로 바꿉니다. 탁쳐서떨구기로 상대 도구를 제거합니다."
+      },
+      "members": [
+        {
+          "species": "silvally",
+          "form": "base",
+          "ability": "RKS System",
+          "item": "Life Orb",
+          "moves": [
+            "Multi-Attack",
+            "U-turn",
+            "Swords Dance",
+            "Shadow Claw"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "jolly",
+            "boost": "spe",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "centiskorch",
+          "form": "gmax",
+          "ability": "Flame Body",
+          "item": "Heavy-Duty Boots",
+          "moves": [
+            "Flare Blitz",
+            "Bug Bite",
+            "Knock Off",
+            "Protect"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 2,
+              "spe": 0
+            },
+            "nature": "adamant",
+            "boost": "atk",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "zarude",
+          "form": "base",
+          "ability": "Leaf Guard",
+          "item": "Choice Band",
+          "moves": [
+            "Power Whip",
+            "Crunch",
+            "U-turn",
+            "Drain Punch"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "jolly",
+            "boost": "spe",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "dragapult",
+          "form": "base",
+          "ability": "Infiltrator",
+          "item": "Choice Specs",
+          "moves": [
+            "Draco Meteor",
+            "Shadow Ball",
+            "Flamethrower",
+            "U-turn"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "timid",
+            "boost": "spe",
+            "reduce": "atk"
+          }
+        },
+        {
+          "species": "duraludon",
+          "form": "gmax",
+          "ability": "Stalwart",
+          "item": "Eviolite",
+          "moves": [
+            "Dragon Pulse",
+            "Flash Cannon",
+            "Thunder Wave",
+            "Body Press"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 2,
+              "spe": 0
+            },
+            "nature": "modest",
+            "boost": "spa",
+            "reduce": "atk"
+          }
+        },
+        {
+          "species": "malamar",
+          "form": "base",
+          "ability": "Contrary",
+          "item": "Leftovers",
+          "moves": [
+            "Superpower",
+            "Knock Off",
+            "Psycho Cut",
+            "Substitute"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 2,
+              "def": 0,
+              "spa": 0,
+              "spd": 32,
+              "spe": 0
+            },
+            "nature": "careful",
+            "boost": "spd",
+            "reduce": "spa"
+          }
+        }
+      ],
+      "source": "https://www.smogon.com/articles/zu-suspect-malamar"
+    },
+    {
       "id": "daeul-3",
       "event": "CUSTOM",
       "rank": 1,
@@ -398,13 +573,13 @@
         "압정",
         "후반 정리"
       ],
-      "summary": "라이츄의 장막이나 눈여아의 압정으로 초반을 열고, 핫삼이나 리자몽으로 상대를 깎은 뒤 수컷 대쓰여너의 성묘로 마무리하는 팀입니다. 기본 3인 선출은 라이츄 → 핫삼 → 대쓰여너입니다. 교체가 잦은 상대에게는 눈여아를 선봉으로, 풀·강철 상대에게는 리자몽을, 장기전에는 블래키를 고려하세요. 노말 타입이 남아 있으면 성묘 대신 웨이브태클이나 퀵턴을 고려하세요.",
+      "summary": "라이츄의 장막이나 메가눈여아의 오로라베일로 아군을 보호하고, 핫삼이나 리자몽으로 상대를 깎은 뒤 수컷 대쓰여너의 성묘로 마무리하는 팀입니다. 기본 3인 선출은 라이츄 → 핫삼 → 대쓰여너입니다. 눈으로 날씨를 바꾸거나 압정으로 교체를 압박할 때는 메가눈여아를 선봉으로 고려하세요. 풀·강철 상대에게는 리자몽을, 장기전에는 블래키를 고려하세요. 노말 타입이 남아 있으면 성묘 대신 웨이브태클이나 퀵턴을 고려하세요.",
       "roles": {
         "charizard": "통굽부츠로 스텔스록 피해를 피하며 화염방사와 에어슬래시로 약점을 공략합니다.",
         "raichu": "피뢰침으로 리자몽을 노리는 전기 기술에 대응합니다. 빛의점토로 장막을 8턴 유지하며 볼트체인지로 후속을 냅니다.",
         "umbreon": "정신력으로 풀죽음을 피하고, 속임수로 상대의 공격 수치를 이용합니다. 달의 빛과 방어로 체력을 관리합니다.",
         "scizor": "라이츄가 펼친 장막 뒤에서 칼춤을 쓰거나, 유턴으로 대쓰여너가 들어올 기회를 만듭니다. 테크니션 불릿펀치로 빠른 상대와 페어리를 압박합니다.",
-        "froslass": "기합의띠로 한 번 버티며 압정을 깔고, 도발·얼다바람·길동무로 선봉 교환을 유리하게 만듭니다.",
+        "froslass": "눈여아나이트로 메가진화하면 눈퍼뜨리기로 눈을 내리게 하고 오로라베일로 양쪽 피해를 줄입니다. 교체가 잦은 상대에게는 압정을 깔고, 냉동빔과 섀도볼로 직접 압박합니다.",
         "basculegion": "명랑 성격에 공격·스피드를 최대로 투자한 수컷 대쓰여너입니다. 적응력과 구애스카프로 후반을 정리합니다. 성묘는 기절한 아군이 많아질수록 강해지고, 웨이브태클은 노말 타입을 압박하며 퀵턴은 교체에도 쓸 수 있습니다."
       },
       "members": [
@@ -510,14 +685,14 @@
         },
         {
           "species": "froslass",
-          "form": "base",
+          "form": "mega",
           "ability": "Cursed Body",
-          "item": "Focus Sash",
+          "item": "Froslassite",
           "moves": [
+            "Aurora Veil",
             "Spikes",
-            "Taunt",
-            "Icy Wind",
-            "Destiny Bond"
+            "Ice Beam",
+            "Shadow Ball"
           ],
           "training": {
             "points": {
@@ -560,6 +735,356 @@
         }
       ],
       "source": "https://www.smogon.com/dex/sm/pokemon/froslass/"
+    },
+    {
+      "id": "daeul-4",
+      "event": "CUSTOM",
+      "rank": 1,
+      "placement": "커스텀",
+      "name": "다을4",
+      "tags": [
+        "싱글",
+        "전기 필드",
+        "곡예",
+        "지오컨트롤"
+      ],
+      "source": "https://www.smogon.com/dex/sv/pokemon/sneasler/battle-stadium-singles/",
+      "summary": "미라이돈이 일렉트릭필드를 펼치고 볼트체인지로 교대하면, 포푸니크가 일렉트릭시드를 소비해 방어를 올리고 곡예로 스피드를 두 배 높입니다. 기본 3인 선출은 미라이돈 → 브리두라스 → 포푸니크입니다. 필드가 남아 있을 때 포푸니크를 먼저 내보내거나, 브리두라스로 물리 공격을 받아내세요. 전기 무효가 많으면 메가킬라플로르로 초반을 열고 제르네아스를 후반 에이스로 선출합니다. 특수방어가 높은 상대는 뮤츠의 사이코브레이크로 공략합니다.",
+      "roles": {
+        "xerneas": "파워풀허브를 써서 지오컨트롤을 한 턴에 마치고 문포스로 마무리합니다. 기합구슬로 강철을, 10만볼트로 물·비행 타입을 견제합니다.",
+        "glimmora": "메가진화 전에는 독치장으로 접촉 여부와 관계없이 물리 공격에 반응합니다. 메가진화 후에는 적응력 파워젬·오물폭탄으로 압박하고 대지의힘으로 강철을 견제합니다. 교체가 잦으면 스텔스록을 먼저 깝니다.",
+        "archaludon": "지구력으로 공격을 받을 때마다 방어를 높여 바디프레스를 강화합니다. 특수방어 투자와 자뭉열매로 버티며 전기자석파로 상대 스피드를 낮춥니다.",
+        "mewtwo": "생명의구슬 사이코브레이크로 특수방어에 투자한 상대의 방어를 공략합니다. 강철은 화염방사로, 땅·드래곤은 냉동빔으로 견제합니다.",
+        "miraidon": "등장 시 하드론엔진으로 일렉트릭필드를 펼칩니다. 구애안경 라이트닝드라이브로 압박하거나 볼트체인지로 포푸니크를 내보냅니다.",
+        "sneasler": "일렉트릭시드로 방어를, 곡예로 스피드를 높입니다. 도구를 소비한 뒤에는 애크러뱃이 강해지고, 여유가 있으면 칼춤으로 인파이트와 페이탈클로의 화력을 높입니다. 교체하면 곡예 효과가 끝납니다."
+      },
+      "members": [
+        {
+          "species": "xerneas",
+          "form": "base",
+          "ability": "Fairy Aura",
+          "item": "Power Herb",
+          "moves": [
+            "Geomancy",
+            "Moonblast",
+            "Thunderbolt",
+            "Focus Blast"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spa",
+            "reduce": "atk",
+            "nature": "modest"
+          }
+        },
+        {
+          "species": "glimmora",
+          "form": "mega",
+          "ability": "Toxic Debris",
+          "item": "Glimmoranite",
+          "moves": [
+            "Power Gem",
+            "Sludge Bomb",
+            "Earth Power",
+            "Stealth Rock"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "archaludon",
+          "form": "base",
+          "ability": "Stamina",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Body Press",
+            "Flash Cannon",
+            "Draco Meteor",
+            "Thunder Wave"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 0,
+              "def": 2,
+              "spa": 0,
+              "spd": 32,
+              "spe": 0
+            },
+            "boost": "spd",
+            "reduce": "atk",
+            "nature": "calm"
+          }
+        },
+        {
+          "species": "mewtwo",
+          "form": "base",
+          "ability": "Pressure",
+          "item": "Life Orb",
+          "moves": [
+            "Psystrike",
+            "Ice Beam",
+            "Flamethrower",
+            "Calm Mind"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "miraidon",
+          "form": "base",
+          "ability": "Hadron Engine",
+          "item": "Choice Specs",
+          "moves": [
+            "Electro Drift",
+            "Draco Meteor",
+            "Volt Switch",
+            "Overheat"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "spe",
+            "reduce": "atk",
+            "nature": "timid"
+          }
+        },
+        {
+          "species": "sneasler",
+          "form": "base",
+          "ability": "Unburden",
+          "item": "Electric Seed",
+          "moves": [
+            "Swords Dance",
+            "Dire Claw",
+            "Close Combat",
+            "Acrobatics"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 0,
+              "spe": 32
+            },
+            "boost": "atk",
+            "reduce": "spa",
+            "nature": "adamant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "daeul-5",
+      "event": "CUSTOM",
+      "rank": 1,
+      "placement": "커스텀",
+      "name": "다을5",
+      "tags": [
+        "싱글",
+        "모래바람",
+        "설치물",
+        "교체"
+      ],
+      "summary": "하마돈과 마기라스로 모래바람을 만들고 스텔스록과 교체 압박으로 상대를 깎는 팀입니다. 기본 선출은 하마돈 → 어흥염 → 마기라스입니다. 상대 물리 공격이 많거나 설치물 제거가 필요하면 크레베이스를, 빠른 특수 공격이 필요하면 드래펄트를 선출하세요. 배루키는 속이다와 카운터로 선봉을 교란합니다. 모래바람은 바위·땅·강철 타입이 아닌 아군에게도 피해를 줍니다.",
+      "roles": {
+        "avalugg": "통굽부츠로 진입 피해를 피하고 옹골참을 보존합니다. 고속스핀으로 설치물을 치우고 높은 방어로 바디프레스를 강화합니다.",
+        "hippowdon": "모래날림과 스텔스록으로 판을 만들고 태만함으로 버팁니다. 울퉁불퉁멧으로 접촉을 압박합니다.",
+        "tyrogue": "진화의휘석으로 내구를 높이고 속이다로 턴을 법니다. 버틸 수 있는 물리 공격은 카운터로 되돌리고, 마하펀치로 약해진 상대를 정리합니다.",
+        "incineroar": "위협과 막말내뱉기로 상대 화력을 낮추며 교대합니다. 자뭉열매가 체력을 보강합니다.",
+        "tyranitar": "모래바람의 특수방어 보정과 구애머리띠를 살려 강하게 반격합니다. 상대에 맞춰 바위·악·땅 기술을 고릅니다.",
+        "dragapult": "빠른 드래펄트가 구애안경으로 특수 화력을 높이고 유턴으로 교대합니다. 틈새포착으로 대타와 장막을 무시하고 고스트 타입으로 고속스핀을 막습니다."
+      },
+      "members": [
+        {
+          "species": "avalugg",
+          "form": "base",
+          "ability": "Sturdy",
+          "item": "Heavy-Duty Boots",
+          "moves": [
+            "Recover",
+            "Rapid Spin",
+            "Body Press",
+            "Ice Fang"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 2,
+              "def": 32,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "nature": "impish",
+            "boost": "def",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "hippowdon",
+          "form": "base",
+          "ability": "Sand Stream",
+          "item": "Rocky Helmet",
+          "moves": [
+            "Earthquake",
+            "Stealth Rock",
+            "Slack Off",
+            "Rock Tomb"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 2,
+              "def": 32,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "nature": "impish",
+            "boost": "def",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "tyrogue",
+          "form": "base",
+          "ability": "Vital Spirit",
+          "item": "Eviolite",
+          "moves": [
+            "Fake Out",
+            "Mach Punch",
+            "Counter",
+            "Rock Slide"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 2,
+              "def": 32,
+              "spa": 0,
+              "spd": 0,
+              "spe": 0
+            },
+            "nature": "impish",
+            "boost": "def",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "incineroar",
+          "form": "base",
+          "ability": "Intimidate",
+          "item": "Sitrus Berry",
+          "moves": [
+            "Flare Blitz",
+            "Knock Off",
+            "Parting Shot",
+            "Will-O-Wisp"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 0,
+              "def": 14,
+              "spa": 0,
+              "spd": 20,
+              "spe": 0
+            },
+            "nature": "careful",
+            "boost": "spd",
+            "reduce": "spa"
+          }
+        },
+        {
+          "species": "dragapult",
+          "form": "base",
+          "ability": "Infiltrator",
+          "item": "Choice Specs",
+          "moves": [
+            "Draco Meteor",
+            "Shadow Ball",
+            "Flamethrower",
+            "U-turn"
+          ],
+          "training": {
+            "points": {
+              "hp": 2,
+              "atk": 0,
+              "def": 0,
+              "spa": 32,
+              "spd": 0,
+              "spe": 32
+            },
+            "nature": "timid",
+            "boost": "spe",
+            "reduce": "atk"
+          }
+        },
+        {
+          "species": "tyranitar",
+          "form": "base",
+          "ability": "Sand Stream",
+          "item": "Choice Band",
+          "moves": [
+            "Rock Slide",
+            "Crunch",
+            "Earthquake",
+            "Ice Punch"
+          ],
+          "training": {
+            "points": {
+              "hp": 32,
+              "atk": 32,
+              "def": 0,
+              "spa": 0,
+              "spd": 2,
+              "spe": 0
+            },
+            "nature": "adamant",
+            "boost": "atk",
+            "reduce": "spa"
+          }
+        }
+      ],
+      "source": "https://www.smogon.com/articles/sandstorm-rages"
     },
     {
       "id": "daeul-2",
@@ -1363,7 +1888,7 @@
           "ability": "Inner Focus",
           "item": "Sitrus Berry",
           "moves": [
-            "Misty Terrain",
+            "Moonlight",
             "Foul Play",
             "Sand Attack",
             "Double Team"
@@ -2455,7 +2980,10 @@
             "natureSource": "https://pokebase.app/pokemon-champions/team-builder?team=6a1740befeb52f191f096bf4"
           },
           "item": "Floettite",
-          "abilitySource": "https://pokebase.app/pokemon-champions/team-builder?team=6a1740befeb52f191f096bf4"
+          "abilitySource": "https://pokebase.app/pokemon-champions/team-builder?team=6a1740befeb52f191f096bf4",
+          "practiceMoves": [
+            "Light of Ruin"
+          ]
         },
         {
           "species": "incineroar",
